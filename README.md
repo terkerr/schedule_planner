@@ -14,12 +14,13 @@ Webapp tự động tạo và tối ưu hóa **Thời Khóa Biểu không trùng
 - 🎨 **Giao diện Bento 3 Theme (Sáng / Tối / Pop)**: Chuyển đổi mượt mà giữa *Academic Light*, *OLED Dark* và *Neubrutalism Pop*, lưu trạng thái tự động trên trình duyệt.
 - ⚡ **Lấy dữ liệu 1-Click từ Portal**: Modal *Nhập HTML Portal* gọn gàng, hỗ trợ chuyển nhanh từ hướng dẫn *Script 1-Click* sang nhập liệu; tự động làm sạch nhãn trạng thái chỗ trống.
 - 🎯 **Lựa chọn môn học & Lớp linh hoạt**:
-  - Tìm kiếm nhanh theo mã môn hoặc tên môn.
+  - Tìm kiếm thông minh (fuzzy search không dấu / viết tắt) theo mã môn hoặc tên môn.
+  - Lọc môn theo chuyên ngành (`CNTThuc`, `MMT`, `HTTT`, `KHDL`, `KHMT`, `KTPM`, `TGMT`) trích xuất từ mã lớp.
   - Môn được chọn tự động nhảy lên đầu danh sách để dễ theo dõi.
-  - Tùy chọn **"Tùy chỉnh lớp"** qua Popup modal ở giữa màn hình hoặc để hệ thống tự động tìm lớp phù hợp nhất.
+  - Tùy chọn **"Chọn lớp cụ thể"** qua Popup modal ở giữa màn hình hoặc để hệ thống tự động tìm lớp phù hợp nhất.
 - 🚫 **Thuật toán Backtracking cắt tỉa sớm**: Loại bỏ 100% phương án trùng giờ giữa các ca Lý thuyết (`LT`) và Bài tập (`BT`), xử lý nhanh ngay cả khi chọn nhiều môn cùng lúc.
 - 🏖️ **Tối ưu ngày nghỉ & Lịch học**:
-  - Sắp xếp theo: *Nhiều ngày nghỉ nhất (học dồn)*, *Ít ngày nghỉ nhất (rải đều)*, *Số ngày đi học ít nhất*.
+  - Sắp xếp theo: *Nhiều ngày nghỉ nhất (học dồn)* hoặc *Ít ngày nghỉ nhất (rải đều)*.
   - Lọc ngày nghỉ bắt buộc (`T2` → `CN`).
 - 🛡️ **Kiểm soát hạn mức tín chỉ & môn học**: Kiểm tra số môn tối đa (`SoMonMax`), số tín chỉ tối thiểu (mặc định `10`) và tối đa (`SoTCMax`); mở hộp thoại xác nhận khi vượt/thiếu ngưỡng.
 - 📸 **Lịch biểu Calendar & Chi tiết lớp học**:

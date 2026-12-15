@@ -224,7 +224,7 @@
 
         /* Timetable Grid & Slot Blocks */
         .schedule-grid-cell {
-            min-height: 64px;
+            min-height: 44px;
             border-bottom: 1px dashed var(--grid-line);
         }
         .day-head-pill {
@@ -246,10 +246,6 @@
             border: var(--border-width) solid var(--border-color);
             border-radius: var(--radius-ctrl);
             transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-        [data-theme="light"] .schedule-event-card,
-        [data-theme="dark"] .schedule-event-card {
-            border-left-width: 4px;
         }
         [data-theme="pop"] .schedule-event-card {
             box-shadow: 3px 3px 0px #000000;
@@ -418,9 +414,25 @@
                         </div>
                     </div>
 
-                    <div class="relative">
-                        <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style="color: var(--text-secondary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                        <input type="text" id="searchCourseInput" onkeyup="filterCourseList()" placeholder="Tìm theo mã hoặc tên môn..." class="ui-input w-full pl-9 pr-3 py-2.5 text-sm font-medium outline-none">
+                    <div class="space-y-2.5">
+                        <div class="relative">
+                            <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style="color: var(--text-secondary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input type="text" id="searchCourseInput" onkeyup="filterCourseList()" placeholder="Tìm theo mã hoặc tên môn..." class="ui-input w-full pl-9 pr-3 py-2.5 text-sm font-medium outline-none">
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <label for="majorFilterSelect" class="text-xs font-bold shrink-0" style="color: var(--text-secondary);">Chuyên ngành:</label>
+                            <select id="majorFilterSelect" onchange="filterCourseList(); saveAppState();" class="ui-input w-full px-3 py-2 text-xs font-semibold outline-none">
+                                <option value="">Tất cả chuyên ngành</option>
+                                <option value="CNTThuc">CNTThuc — Công nghệ tri thức</option>
+                                <option value="MMT">MMT — Mạng máy tính</option>
+                                <option value="HTTT">HTTT — Hệ thống thông tin</option>
+                                <option value="KHDL">KHDL — Khoa học dữ liệu</option>
+                                <option value="KHMT">KHMT — Khoa học máy tính</option>
+                                <option value="KTPM">KTPM — Kỹ thuật phần mềm</option>
+                                <option value="TGMT">TGMT — Thị giác máy tính</option>
+                            </select>
+                        </div>
                     </div>
 
                     <!-- Course List -->
@@ -491,8 +503,6 @@
                                 <select id="sortBySelect" onchange="applyFiltersAndSort()" class="ui-input px-3 py-1.5 text-sm font-semibold outline-none">
                                     <option value="days_off_desc">Nhiều ngày nghỉ nhất (Học dồn)</option>
                                     <option value="days_off_asc">Ít ngày nghỉ nhất (Rải đều)</option>
-                                    <option value="study_days_asc">Số ngày đi học ít nhất</option>
-                                    <option value="study_days_desc">Số ngày đi học nhiều nhất</option>
                                 </select>
                             </div>
 
@@ -566,8 +576,8 @@
                             </div>
 
                             <div class="overflow-x-auto">
-                                <div class="min-w-[720px] rounded-xl overflow-hidden" style="border: var(--border-width) solid var(--border-color); background: var(--bg-canvas);">
-                                    <div class="grid grid-cols-8 gap-1 p-1.5 text-xs font-bold text-center" style="border-bottom: var(--border-width) solid var(--border-color); color: var(--text-secondary);">
+                                <div class="min-w-[780px] rounded-xl overflow-hidden" style="border: var(--border-width) solid var(--border-color); background: var(--bg-canvas);">
+                                    <div class="grid grid-cols-[88px_repeat(7,minmax(0,1fr))] gap-1 p-1.5 text-xs font-bold text-center" style="border-bottom: var(--border-width) solid var(--border-color); color: var(--text-secondary);">
                                         <div class="day-head-pill day-head-time">Giờ / Thứ</div>
                                         <div class="day-head-pill">Thứ 2</div>
                                         <div class="day-head-pill">Thứ 3</div>
@@ -578,7 +588,7 @@
                                         <div class="day-head-pill">CN</div>
                                     </div>
 
-                                    <div class="relative" id="timetableBody" style="min-height: 704px;">
+                                    <div class="relative" id="timetableBody" style="min-height: 484px;">
                                         <!-- Time Rows and Event Cards generated via JS -->
                                     </div>
                                 </div>
@@ -973,6 +983,7 @@
             document.getElementById('inputMaxSubjects').value = 6;
             document.getElementById('inputMinCredits').value = 10;
             document.getElementById('inputMaxCredits').value = 24;
+            if (document.getElementById('majorFilterSelect')) document.getElementById('majorFilterSelect').value = '';
             document.getElementById('limitDetectedBadge').classList.add('hidden');
             document.getElementById('portalRegDetailsText').textContent = 'Giới hạn số tín chỉ và số môn tối đa trong học kỳ';
             document.getElementById('step2Section').classList.add('hidden');
@@ -1078,25 +1089,99 @@
             }
         }
 
-        // Render Course List for Selection (Sorted: selected courses jump to TOP)
+        // Fuzzy search helpers (Vietnamese accent-insensitive + acronym + subsequence)
+        function normalizeVi(str) {
+            return (str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .trim();
+        }
+
+        function fuzzyScore(rawQuery, rawTarget) {
+            const q = normalizeVi(rawQuery);
+            const t = normalizeVi(rawTarget);
+            if (!q) return 1;
+            if (!t) return 0;
+
+            // 1. Direct substring match
+            const idx = t.indexOf(q);
+            if (idx !== -1) {
+                return 1000 - idx + (q.length * 10);
+            }
+
+            // 2. Acronym / word-initials match (e.g. "csdl" -> "co so du lieu")
+            const initials = t.split(/[\s\-_&(),.]+/).filter(Boolean).map(w => w[0]).join('');
+            if (initials.includes(q)) {
+                return 700 + (q.length * 10);
+            }
+
+            // 3. Fuzzy subsequence match
+            let qi = 0;
+            let score = 0;
+            let consecutive = 0;
+            for (let ti = 0; ti < t.length && qi < q.length; ti++) {
+                if (t[ti] === q[qi]) {
+                    consecutive++;
+                    const isBoundary = ti === 0 || /[\s\-_&(),.]/.test(t[ti - 1]);
+                    score += 10 + consecutive * 5 + (isBoundary ? 12 : 0);
+                    qi++;
+                } else {
+                    consecutive = 0;
+                }
+            }
+            return qi === q.length ? score : 0;
+        }
+
+        const MAJOR_CODES = ['CNTThuc', 'MMT', 'HTTT', 'KHDL', 'KHMT', 'KTPM', 'TGMT'];
+
+        function getCourseMajors(group) {
+            const majors = new Set();
+            (group.classes || []).forEach(cls => {
+                const code = (cls.class_code || '').toLowerCase();
+                MAJOR_CODES.forEach(m => {
+                    if (code.includes(m.toLowerCase())) {
+                        majors.add(m);
+                    }
+                });
+            });
+            return majors;
+        }
+
+        // Render Course List for Selection (Sorted: selected courses jump to TOP, then fuzzy score)
         function renderCourseList() {
             const container = document.getElementById('courseListContainer');
-            const searchVal = (document.getElementById('searchCourseInput').value || '').toLowerCase().trim();
+            const searchVal = (document.getElementById('searchCourseInput').value || '').trim();
+            const selectedMajor = document.getElementById('majorFilterSelect')?.value || '';
 
             container.innerHTML = '';
 
-            const sortedGroups = [...courseGroups].sort((a, b) => {
-                const aSel = selectedCourses.has(a.course_code) ? 1 : 0;
-                const bSel = selectedCourses.has(b.course_code) ? 1 : 0;
-                if (aSel !== bSel) return bSel - aSel;
-                return 0;
-            });
+            const scoredGroups = courseGroups
+                .map((group, idx) => {
+                    const groupMajors = getCourseMajors(group);
+                    if (selectedMajor && !groupMajors.has(selectedMajor)) {
+                        return { group, idx, score: 0, groupMajors };
+                    }
+                    if (!searchVal) return { group, idx, score: 1, groupMajors };
+                    const codeScore = fuzzyScore(searchVal, group.course_code);
+                    const nameScore = fuzzyScore(searchVal, cleanSeatText(group.course_name));
+                    return { group, idx, score: Math.max(codeScore, nameScore), groupMajors };
+                })
+                .filter(item => item.score > 0)
+                .sort((a, b) => {
+                    const aSel = selectedCourses.has(a.group.course_code) ? 1 : 0;
+                    const bSel = selectedCourses.has(b.group.course_code) ? 1 : 0;
+                    if (aSel !== bSel) return bSel - aSel;
+                    if (searchVal && a.score !== b.score) return b.score - a.score;
+                    return a.idx - b.idx;
+                });
 
-            sortedGroups.forEach((group, index) => {
-                const isMatch = group.course_name.toLowerCase().includes(searchVal) || group.course_code.toLowerCase().includes(searchVal);
-                if (!isMatch) return;
-
+            scoredGroups.forEach(({ group, groupMajors }, index) => {
                 const isSelected = selectedCourses.has(group.course_code);
+                const majorBadgesHtml = Array.from(groupMajors).map(m =>
+                    `<span class="font-mono-code text-[10px] font-bold px-1.5 py-0.5 rounded" style="background: var(--bg-muted); color: var(--color-primary); border: 1px solid var(--border-color);">${m}</span>`
+                ).join('');
                 const totalClassesCount = group.classes.length;
                 const chosenClasses = classSelections[group.course_code];
 
@@ -1120,8 +1205,11 @@
                             class="mt-1 w-4 h-4 rounded cursor-pointer">
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="course-code-badge font-mono-code text-xs font-bold">${group.course_code}</span>
-                                <span class="text-xs font-bold px-2 py-0.5 rounded-md" style="background: var(--bg-card); border: var(--border-width) solid var(--border-color);">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="course-code-badge font-mono-code text-xs font-bold">${group.course_code}</span>
+                                    ${majorBadgesHtml}
+                                </div>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-md shrink-0" style="background: var(--bg-card); border: var(--border-width) solid var(--border-color);">
                                     ${group.credits} TC
                                 </span>
                             </div>
@@ -1488,16 +1576,16 @@
 
             const startHour = 7;
             const endHour = 18;
-            const hourHeight = 64;
+            const hourHeight = 44;
 
             for (let h = startHour; h < endHour; h++) {
                 const row = document.createElement('div');
-                row.className = 'grid grid-cols-8 schedule-grid-cell';
+                row.className = 'grid grid-cols-[88px_repeat(7,minmax(0,1fr))] schedule-grid-cell';
                 row.style.height = `${hourHeight}px`;
 
-                const hourLabel = `${h < 10 ? '0' + h : h}:00 - ${h+1 < 10 ? '0' + (h+1) : h+1}:00`;
+                const hourLabel = `${h < 10 ? '0' + h : h}:00-${h+1 < 10 ? '0' + (h+1) : h+1}:00`;
                 row.innerHTML = `
-                    <div class="p-1.5 font-mono-code text-xs font-semibold text-center flex items-center justify-center" style="border-right: 1px solid var(--grid-line); background: var(--bg-muted); color: var(--text-secondary);">
+                    <div class="px-1 font-mono-code text-[11px] font-semibold text-center flex items-center justify-center" style="border-right: 1px solid var(--grid-line); background: var(--bg-muted); color: var(--text-secondary);">
                         ${hourLabel}
                     </div>
                     <div style="border-right: 1px solid var(--grid-line);"></div>
@@ -1521,20 +1609,18 @@
                 }
                 const slotVariant = codeToSlotIdx[slot.course_code];
 
-                const dayColIndex = slot.day - 1;
-                const colWidthPercent = 100 / 8;
-                const leftPercent = colWidthPercent * dayColIndex;
+                const dayIndex = slot.day - 2; // 0 = T2 .. 6 = CN
 
                 const startMins = slot.start_min - (startHour * 60);
                 const durationMins = slot.end_min - slot.start_min;
 
                 const topPx = (startMins / 60) * hourHeight;
-                const heightPx = Math.max((durationMins / 60) * hourHeight - 4, 56);
+                const heightPx = Math.max((durationMins / 60) * hourHeight - 4, 48);
 
                 const card = document.createElement('div');
-                card.className = `absolute schedule-event-card slot-${slotVariant} p-2 text-left overflow-hidden cursor-pointer flex flex-col justify-start gap-1`;
-                card.style.left = `calc(${leftPercent}% + 3px)`;
-                card.style.width = `calc(${colWidthPercent}% - 6px)`;
+                card.className = `absolute schedule-event-card slot-${slotVariant} px-2 py-1.5 text-left overflow-hidden cursor-pointer flex flex-col justify-start gap-0.5`;
+                card.style.left = `calc(88px + (100% - 88px) * ${dayIndex} / 7 + 3px)`;
+                card.style.width = `calc((100% - 88px) / 7 - 6px)`;
                 card.style.top = `${topPx + 2}px`;
                 card.style.height = `${heightPx}px`;
 
@@ -1631,6 +1717,7 @@
             if (!courseGroups || courseGroups.length === 0) return;
             const daysOffChecked = Array.from(document.querySelectorAll('#daysOffCheckboxGroup input:checked')).map(cb => cb.value);
             const sortBy = document.getElementById('sortBySelect')?.value || 'days_off_desc';
+            const selectedMajor = document.getElementById('majorFilterSelect')?.value || '';
             const step3Visible = !document.getElementById('step3Section').classList.contains('hidden');
 
             const basePayload = {
@@ -1641,6 +1728,7 @@
                 portalLimits,
                 daysOffChecked,
                 sortBy,
+                selectedMajor,
                 currentScheduleIdx,
                 step3Visible
             };
@@ -1684,8 +1772,11 @@
                     document.getElementById('portalRegDetailsText').textContent = `Giới hạn: Tối đa ${portalLimits.max_subjects} môn học & ${portalLimits.max_credits} tín chỉ`;
                 }
 
-                if (state.sortBy && document.getElementById('sortBySelect')) {
+                if (state.sortBy && ['days_off_desc', 'days_off_asc'].includes(state.sortBy) && document.getElementById('sortBySelect')) {
                     document.getElementById('sortBySelect').value = state.sortBy;
+                }
+                if (state.selectedMajor !== undefined && document.getElementById('majorFilterSelect')) {
+                    document.getElementById('majorFilterSelect').value = state.selectedMajor;
                 }
                 if (Array.isArray(state.daysOffChecked)) {
                     const checkedSet = new Set(state.daysOffChecked.map(String));

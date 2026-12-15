@@ -13,7 +13,7 @@
     1. Bento Tile *Giới hạn học kỳ* (Số môn tối đa, Số TC tối thiểu mặc định `10`, Số TC tối đa).
     2. Bento Tile *Danh sách học phần khả dụng* (ô tìm kiếm, danh sách môn học cuộn nội bộ `max-h-[440px]`, nút *Tùy chỉnh lớp* mở modal chọn lớp, nút CTA *Tạo & Xếp Thời Khóa Biểu*).
   - **Cột phải (`lg:col-span-8`, ~65%)**:
-    1. **Unified Workspace Card** (1 `.bento-card` liền mạch gồm 3 tầng phân tách bằng đường kẻ nội bộ): Toolbar (Sắp xếp, Lọc ngày nghỉ `T2..CN`, Export) → Thanh điều hướng phương án (`1 / N` + Badges) → Lưới Thời Khóa Biểu tuần (07:00 – 18:00, `64px/giờ`, bấm vào từng lớp mở `#slotDetailModal`).
+    1. **Unified Workspace Card** (1 `.bento-card` liền mạch gồm 3 tầng phân tách bằng đường kẻ nội bộ): Toolbar (Sắp xếp, Lọc ngày nghỉ `T2..CN`, Export) → Thanh điều hướng phương án (`1 / N` + Badges) → Lưới Thời Khóa Biểu tuần (07:00 – 18:00, `44px/giờ` gọn mắt với cột giờ `88px` + 7 cột thứ rộng rãi, bấm vào từng lớp mở `#slotDetailModal`).
     2. Bento Tile *Bảng danh sách lớp học phần* trong phương án hiện tại + nút *Sao chép mã lớp*.
 
 ---
@@ -113,7 +113,7 @@ Tuân thủ nhịp spacing **4px / 8px** (`gap-2` = 8px, `gap-3` = 12px, `gap-4`
 ### 5.4. Timetable Header & Slot Block (`.slot-box`)
 - Tiêu đề cột ngày (`.day-head-pill`): ở `pop`, mỗi cột Thứ là một ô viền đen `2px solid #000`, riêng cột `Giờ` nền `#000` chữ trắng `#FFF`, cột ngày nghỉ nền `#4ECDC4` chữ đen.
 - Slot Block:
-  - Ở `light` và `dark`: nhấn mạnh cạnh trái `border-left-width: 4px`.
+  - Ở `light` và `dark`: viền đồng nhất `1px` theo `--slot-X-border` (không dùng thanh viền trái dày).
   - Ở `pop`: viền đen `2.5px` toàn khối kèm `box-shadow: 3px 3px 0px #000000`, nhãn mã học phần nền đen `#000000` chữ trắng `#FFFFFF`.
   - Nội dung hiển thị trên ô lưới: sắp xếp gọn từ trên xuống (`justify-start gap-1`), gồm 3 dòng cân đối:
     1. Hàng trên: **Mã học phần** (`course_code`) + badge **`LT`** / **`BT`**.
