@@ -979,6 +979,7 @@
             document.getElementById('step3Section').classList.add('hidden');
             document.getElementById('welcomeEmptyState').classList.remove('hidden');
             document.getElementById('parseStatus').innerHTML = '<i class="fa-solid fa-circle-info" style="color: var(--color-primary);" aria-hidden="true"></i> Chưa có dữ liệu học phần';
+            clearSavedAppState();
             showToast('Đã xóa dữ liệu', 'fa-trash text-slate-400');
         }
 
@@ -1006,6 +1007,7 @@
             if (!isNaN(minCredVal) && minCredVal >= 0) portalLimits.min_credits = minCredVal;
             if (!isNaN(maxCredVal) && maxCredVal > 0) portalLimits.max_credits = maxCredVal;
             updateSelectedSummary();
+            saveAppState();
         }
 
         // Parse HTML input
@@ -1063,6 +1065,7 @@
                     document.getElementById('step3Section').classList.add('hidden');
                     document.getElementById('parseStatus').innerHTML = `<i class="fa-solid fa-check-circle text-emerald-500" aria-hidden="true"></i> Đã trích xuất thành công <strong>${data.total_courses} môn học</strong> (${data.total_classes} lớp học phần)`;
                     closeImportModal();
+                    saveAppState();
                     showToast(`Trích xuất thành công ${data.total_courses} môn học!`);
                 } else {
                     showToast(data.message || 'Lỗi khi trích xuất', 'fa-triangle-exclamation text-red-400');
@@ -1128,7 +1131,7 @@
                                     ${classDisplayText}
                                 </span>
                                 <button type="button" onclick="openClassModal('${group.course_code}')" class="text-xs font-bold hover:underline shrink-0 cursor-pointer" style="color: var(--color-primary);">
-                                    Tùy chỉnh lớp
+                                    Chọn lớp cụ thể
                                 </button>
                             </div>
                         </div>
@@ -1145,12 +1148,14 @@
             if (isChecked) selectedCourses.add(code);
             else selectedCourses.delete(code);
             renderCourseList();
+            saveAppState();
         }
 
         function selectAllCourses(select) {
             if (select) courseGroups.forEach(g => selectedCourses.add(g.course_code));
             else selectedCourses.clear();
             renderCourseList();
+            saveAppState();
         }
 
         function filterCourseList() {
@@ -1291,6 +1296,7 @@
 
             closeClassModal();
             renderCourseList();
+            saveAppState();
             showToast(`Đã lưu tùy chọn lớp cho môn ${activeModalCourseCode}!`);
         }
 
@@ -1376,6 +1382,7 @@
                     }
 
                     document.getElementById('step3Section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    saveAppState();
                 } else {
                     showToast(data.message || 'Lỗi khi xếp lịch', 'fa-triangle-exclamation text-red-400');
                 }
@@ -1400,12 +1407,14 @@
             if (allSchedules.length === 0) return;
             currentScheduleIdx = (currentScheduleIdx - 1 + allSchedules.length) % allSchedules.length;
             renderCurrentSchedule();
+            saveAppState();
         }
 
         function nextSchedule() {
             if (allSchedules.length === 0) return;
             currentScheduleIdx = (currentScheduleIdx + 1) % allSchedules.length;
             renderCurrentSchedule();
+            saveAppState();
         }
 
         function renderEmptyScheduleView() {
@@ -1614,6 +1623,99 @@
             const codes = sched.classes.map(c => `${c.course_code}: ${c.class_code} (${c.course_name})`).join('\n');
             copyToClipboardHelper(codes, 'Đã sao chép danh sách mã lớp vào Clipboard!');
         }
+
+        // ==================== STATE PERSISTENCE (F5 / Reload Safe) ====================
+        const STORAGE_STATE_KEY = 'tkb-planner-state-v1';
+
+        function saveAppState() {
+            if (!courseGroups || courseGroups.length === 0) return;
+            const daysOffChecked = Array.from(document.querySelectorAll('#daysOffCheckboxGroup input:checked')).map(cb => cb.value);
+            const sortBy = document.getElementById('sortBySelect')?.value || 'days_off_desc';
+            const step3Visible = !document.getElementById('step3Section').classList.contains('hidden');
+
+            const basePayload = {
+                parsedCourses,
+                courseGroups,
+                selectedCourses: Array.from(selectedCourses),
+                classSelections,
+                portalLimits,
+                daysOffChecked,
+                sortBy,
+                currentScheduleIdx,
+                step3Visible
+            };
+
+            try {
+                localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify({ ...basePayload, allSchedules }));
+            } catch (err) {
+                // Fallback if allSchedules exceeds localStorage quota: save courses/selections without schedules
+                try {
+                    localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify({ ...basePayload, allSchedules: null }));
+                } catch (_) {}
+            }
+        }
+
+        function clearSavedAppState() {
+            try { localStorage.removeItem(STORAGE_STATE_KEY); } catch (_) {}
+        }
+
+        function restoreAppState() {
+            let raw = null;
+            try { raw = localStorage.getItem(STORAGE_STATE_KEY); } catch (_) {}
+            if (!raw) return;
+
+            try {
+                const state = JSON.parse(raw);
+                if (!state || !Array.isArray(state.courseGroups) || state.courseGroups.length === 0) return;
+
+                parsedCourses = state.parsedCourses || [];
+                courseGroups = state.courseGroups || [];
+                selectedCourses = new Set(state.selectedCourses || []);
+                classSelections = state.classSelections || {};
+                portalLimits = { min_credits: 10, max_credits: 24, max_subjects: 6, reg_credits: 0, reg_subjects: 0, ...(state.portalLimits || {}) };
+
+                document.getElementById('inputMaxSubjects').value = portalLimits.max_subjects;
+                document.getElementById('inputMinCredits').value = portalLimits.min_credits;
+                document.getElementById('inputMaxCredits').value = portalLimits.max_credits;
+
+                if (portalLimits.reg_credits > 0 || portalLimits.reg_subjects > 0) {
+                    document.getElementById('portalRegDetailsText').textContent = `Đã ĐK: ${portalLimits.reg_subjects} môn (${portalLimits.reg_credits} TC) • Còn lại: ${Math.max(0, portalLimits.max_subjects - portalLimits.reg_subjects)} môn (${Math.max(0, portalLimits.max_credits - portalLimits.reg_credits)} TC)`;
+                } else {
+                    document.getElementById('portalRegDetailsText').textContent = `Giới hạn: Tối đa ${portalLimits.max_subjects} môn học & ${portalLimits.max_credits} tín chỉ`;
+                }
+
+                if (state.sortBy && document.getElementById('sortBySelect')) {
+                    document.getElementById('sortBySelect').value = state.sortBy;
+                }
+                if (Array.isArray(state.daysOffChecked)) {
+                    const checkedSet = new Set(state.daysOffChecked.map(String));
+                    document.querySelectorAll('#daysOffCheckboxGroup input').forEach(cb => {
+                        cb.checked = checkedSet.has(String(cb.value));
+                    });
+                }
+
+                renderCourseList();
+                document.getElementById('welcomeEmptyState').classList.add('hidden');
+                document.getElementById('step2Section').classList.remove('hidden');
+                document.getElementById('parseStatus').innerHTML = `<i class="fa-solid fa-check-circle text-emerald-500" aria-hidden="true"></i> Đã khôi phục <strong>${courseGroups.length} môn học</strong> (${parsedCourses.length} lớp học phần)`;
+
+                if (state.step3Visible) {
+                    document.getElementById('step3Section').classList.remove('hidden');
+                    if (Array.isArray(state.allSchedules)) {
+                        allSchedules = state.allSchedules;
+                        currentScheduleIdx = Math.min(state.currentScheduleIdx || 0, Math.max(0, allSchedules.length - 1));
+                        if (allSchedules.length === 0) renderEmptyScheduleView();
+                        else renderCurrentSchedule();
+                    } else if (selectedCourses.size > 0) {
+                        executeSolveSchedules();
+                    }
+                }
+            } catch (err) {
+                console.warn('Không thể khôi phục dữ liệu đã lưu:', err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', restoreAppState);
     </script>
 </body>
 </html>
