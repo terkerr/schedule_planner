@@ -1,529 +1,831 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Xếp Thời Khóa Biểu Tự Động - Pastel Schedule Planner</title>
+    <title>TKB Creator & Optimizer - Xếp Thời Khóa Biểu Tự Động</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
+    <!-- FontAwesome Icons (for dynamic toast & status icons) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
+    <!-- Google Fonts (Vietnamese-ready: Be Vietnam Pro + Inter + JetBrains Mono) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
     <!-- html2canvas for timetable export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        pastel: {
-                            blue: '#E0E7FF',
-                            mint: '#D1FAE5',
-                            pink: '#FCE7F3',
-                            peach: '#FFEDD5',
-                            lavender: '#EDE9FE',
-                            yellow: '#FEF3C7',
-                            cyan: '#CCFBF1',
-                            rose: '#FFE4E6',
-                            purple: '#F3E8FF',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
     <style>
+        :root {
+            --font-heading: 'Be Vietnam Pro', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        /* THEME 1: LIGHT (Academic Clean) */
+        [data-theme="light"] {
+            --bg-canvas: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --bg-muted: #F1F5FD;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --color-primary: #2563EB;
+            --on-primary: #FFFFFF;
+            --color-accent: #059669;
+            --on-accent: #FFFFFF;
+            --color-danger: #DC2626;
+            --border-color: #E4ECFC;
+            --border-width: 1px;
+            --radius-card: 20px;
+            --radius-ctrl: 12px;
+            --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
+            --shadow-btn: 0 1px 2px rgba(15, 23, 42, 0.06);
+
+            --logo-bg: #F1F5FD;
+            --logo-color: #2563EB;
+            --badge-valid-bg: #ECFDF5;
+            --badge-valid-text: #059669;
+            --table-head-bg: #F1F5FD;
+            --table-head-text: #0F172A;
+            --slot-subtext: #475569;
+            --day-off-bg: #ECFDF5;
+            --day-off-text: #059669;
+            --grid-line: #E4ECFC;
+
+            --slot-1-bg: #EFF6FF; --slot-1-border: #2563EB; --slot-1-text: #1D4ED8;
+            --slot-2-bg: #ECFDF5; --slot-2-border: #059669; --slot-2-text: #047857;
+            --slot-3-bg: #EEF2FF; --slot-3-border: #4F46E5; --slot-3-text: #4338CA;
+            --slot-4-bg: #FFFBEB; --slot-4-border: #D97706; --slot-4-text: #B45309;
+        }
+
+        /* THEME 2: DARK (OLED Night-Owl Focus) */
+        [data-theme="dark"] {
+            --bg-canvas: #020617;
+            --bg-card: #1B2336;
+            --bg-muted: #272F42;
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --color-primary: #22C55E;
+            --on-primary: #020617;
+            --color-accent: #38BDF8;
+            --on-accent: #020617;
+            --color-danger: #EF4444;
+            --border-color: #334155;
+            --border-width: 1px;
+            --radius-card: 20px;
+            --radius-ctrl: 12px;
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
+            --shadow-btn: none;
+
+            --logo-bg: rgba(34, 197, 94, 0.15);
+            --logo-color: #22C55E;
+            --badge-valid-bg: rgba(34, 197, 94, 0.15);
+            --badge-valid-text: #4ADE80;
+            --table-head-bg: #272F42;
+            --table-head-text: #F8FAFC;
+            --slot-subtext: #94A3B8;
+            --day-off-bg: rgba(15, 23, 42, 0.7);
+            --day-off-text: #38BDF8;
+            --grid-line: #272F42;
+
+            --slot-1-bg: rgba(6, 78, 59, 0.65); --slot-1-border: #22C55E; --slot-1-text: #4ADE80;
+            --slot-2-bg: rgba(12, 74, 110, 0.65); --slot-2-border: #38BDF8; --slot-2-text: #7DD3FC;
+            --slot-3-bg: rgba(76, 29, 149, 0.55); --slot-3-border: #A78BFA; --slot-3-text: #C4B5FD;
+            --slot-4-bg: rgba(120, 53, 15, 0.55); --slot-4-border: #FBBF24; --slot-4-text: #FCD34D;
+        }
+
+        /* THEME 3: POP (Neubrutalism Campus) */
+        [data-theme="pop"] {
+            --bg-canvas: #EEF2FF;
+            --bg-card: #FFFFFF;
+            --bg-muted: #E0E7FF;
+            --text-primary: #1E1B4B;
+            --text-secondary: #334155;
+            --color-primary: #4F46E5;
+            --on-primary: #FFFFFF;
+            --color-accent: #EA580C;
+            --on-accent: #FFFFFF;
+            --color-danger: #DC2626;
+            --border-color: #000000;
+            --border-width: 2.5px;
+            --radius-card: 14px;
+            --radius-ctrl: 10px;
+            --shadow-card: 4px 4px 0px #000000;
+            --shadow-btn: 2.5px 2.5px 0px #000000;
+
+            --logo-bg: #FFEB3B;
+            --logo-color: #000000;
+            --badge-valid-bg: #4ECDC4;
+            --badge-valid-text: #000000;
+            --table-head-bg: #FFEB3B;
+            --table-head-text: #000000;
+            --slot-subtext: #000000;
+            --day-off-bg: #4ECDC4;
+            --day-off-text: #000000;
+            --grid-line: rgba(0, 0, 0, 0.14);
+
+            --slot-1-bg: #FFEB3B; --slot-1-border: #000000; --slot-1-text: #000000;
+            --slot-2-bg: #4ECDC4; --slot-2-border: #000000; --slot-2-text: #000000;
+            --slot-3-bg: #818CF8; --slot-3-border: #000000; --slot-3-text: #000000;
+            --slot-4-bg: #FF6B6B; --slot-4-border: #000000; --slot-4-text: #000000;
+        }
+
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: linear-gradient(135deg, #fbfbfe 0%, #f4f6fb 50%, #fdf2f8 100%);
+            font-family: var(--font-body);
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
             min-height: 100vh;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        h1, h2, h3, h4, .font-heading { font-family: var(--font-heading); }
+        .font-mono-code { font-family: var(--font-mono); }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 9999px; }
+
+        .bento-card {
+            background-color: var(--bg-card);
+            border: var(--border-width) solid var(--border-color);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
+
+        .ui-btn {
+            border: var(--border-width) solid var(--border-color);
+            border-radius: var(--radius-ctrl);
+            box-shadow: var(--shadow-btn);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
+            cursor: pointer;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
+        .ui-btn:hover { opacity: 0.94; transform: translateY(-1px); }
+        .ui-btn:active { transform: translateY(1px); }
+
+        [data-theme="pop"] .ui-btn:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 3.5px 3.5px 0px #000000;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+        [data-theme="pop"] .ui-btn:active {
+            transform: translate(1.5px, 1.5px);
+            box-shadow: 1px 1px 0px #000000;
         }
+
+        .ui-input {
+            background-color: var(--bg-canvas);
+            border: var(--border-width) solid var(--border-color);
+            border-radius: var(--radius-ctrl);
+            color: var(--text-primary);
+        }
+
+        /* Course List Item */
+        .course-item {
+            background: var(--bg-card);
+            border: var(--border-width) solid var(--border-color);
+            border-radius: var(--radius-ctrl);
+            transition: transform 0.12s ease, border-color 0.15s ease;
+        }
+        .course-item.is-selected {
+            background: var(--bg-muted);
+        }
+        [data-theme="light"] .course-item.is-selected {
+            border-color: var(--color-primary);
+        }
+        [data-theme="dark"] .course-item.is-selected {
+            border-color: var(--color-primary);
+        }
+        [data-theme="pop"] .course-item.is-selected.course-tint-0 { background: rgba(255, 235, 59, 0.35); }
+        [data-theme="pop"] .course-item.is-selected.course-tint-1 { background: rgba(78, 205, 196, 0.30); }
+        [data-theme="pop"] .course-item.is-selected.course-tint-2 { background: rgba(129, 140, 248, 0.28); }
+        [data-theme="pop"] .course-item.is-selected.course-tint-3 { background: rgba(255, 107, 107, 0.25); }
+
+        .course-code-badge {
+            color: var(--color-primary);
+        }
+        [data-theme="pop"] .course-code-badge {
+            background: #000000 !important;
+            color: #FFFFFF !important;
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+
+        /* Day-off filter chips */
+        .day-off-chip {
+            background: var(--bg-canvas);
+            border: var(--border-width) solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            transition: background-color 0.12s ease, color 0.12s ease;
+        }
+        .day-off-chip:has(input:checked) {
+            background: var(--color-accent);
+            color: var(--on-accent);
+        }
+
+        /* Timetable Grid & Slot Blocks */
         .schedule-grid-cell {
-            min-height: 48px;
-            border-bottom: 1px dashed #e2e8f0;
+            min-height: 64px;
+            border-bottom: 1px dashed var(--grid-line);
         }
+        .day-head-pill {
+            padding: 8px 4px;
+            border-radius: 8px;
+        }
+        [data-theme="pop"] .day-head-pill {
+            background: var(--bg-canvas);
+            border: 2px solid #000000;
+            color: #000000;
+            font-weight: 800;
+        }
+        [data-theme="pop"] .day-head-time {
+            background: #000000;
+            color: #FFFFFF;
+        }
+
         .schedule-event-card {
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: var(--border-width) solid var(--border-color);
+            border-radius: var(--radius-ctrl);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        [data-theme="light"] .schedule-event-card,
+        [data-theme="dark"] .schedule-event-card {
+            border-left-width: 4px;
+        }
+        [data-theme="pop"] .schedule-event-card {
+            box-shadow: 3px 3px 0px #000000;
         }
         .schedule-event-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
             z-index: 30;
         }
+        .slot-code-tag {
+            display: inline-block;
+        }
+        [data-theme="pop"] .schedule-event-card .slot-code-tag {
+            background: #000000;
+            color: #FFFFFF !important;
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+        .slot-1 { background: var(--slot-1-bg); border-color: var(--slot-1-border); color: var(--text-primary); }
+        .slot-1 .slot-code-tag { color: var(--slot-1-text); }
+        .slot-2 { background: var(--slot-2-bg); border-color: var(--slot-2-border); color: var(--text-primary); }
+        .slot-2 .slot-code-tag { color: var(--slot-2-text); }
+        .slot-3 { background: var(--slot-3-bg); border-color: var(--slot-3-border); color: var(--text-primary); }
+        .slot-3 .slot-code-tag { color: var(--slot-3-text); }
+        .slot-4 { background: var(--slot-4-bg); border-color: var(--slot-4-border); color: var(--text-primary); }
+        .slot-4 .slot-code-tag { color: var(--slot-4-text); }
+
+        .theme-pill[data-active="true"] {
+            background-color: var(--color-primary);
+            color: var(--on-primary);
+        }
+        [data-theme="pop"] .theme-pill[data-active="true"] {
+            background-color: #FFEB3B;
+            color: #000000;
+            border: 2px solid #000000;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; }
+        }
         @media print {
-            .no-print {
-                display: none !important;
-            }
-            .print-full {
-                width: 100% !important;
-                box-shadow: none !important;
-                border: none !important;
-            }
+            .no-print { display: none !important; }
+            .print-full { width: 100% !important; box-shadow: none !important; border: none !important; }
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased p-3 sm:p-6 md:p-8">
-
-    <!-- Header / Navbar -->
-    <header class="max-w-7xl mx-auto mb-8">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white/80 backdrop-blur-md p-6 rounded-3xl border border-slate-100 shadow-sm">
-            <div class="flex items-center space-x-4">
-                <div class="w-13 h-13 p-3.5 bg-gradient-to-tr from-pink-200 via-purple-200 to-indigo-200 rounded-2xl flex items-center justify-center text-purple-700 shadow-inner">
-                    <i class="fa-solid fa-calendar-days text-2xl"></i>
-                </div>
-                <div>
-                    <h1 class="text-2xl font-bold bg-gradient-to-r from-purple-700 via-pink-600 to-indigo-600 bg-clip-text text-transparent">
-                        TKB Creator & Optimizer
-                    </h1>
-                    <p class="text-sm text-slate-500 font-medium">
-                        Tự động tạo & tối ưu hóa Thời Khóa Biểu đại học không trùng lịch
-                    </p>
-                </div>
-            </div>
-
-            <!-- Header Quick Actions -->
-            <div class="flex items-center flex-wrap gap-2.5">
-                <button onclick="openHelperModal()" class="px-4 py-2 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-xl transition flex items-center gap-2 border border-purple-200/60">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> Lấy dữ liệu nhanh 1-Click
-                </button>
-                <button onclick="loadSampleData()" class="px-4 py-2 text-xs font-semibold text-pink-700 bg-pink-50 hover:bg-pink-100 rounded-xl transition flex items-center gap-2 border border-pink-200/60">
-                    <i class="fa-solid fa-flask"></i> Dữ liệu mẫu demo
-                </button>
-            </div>
-        </div>
-    </header>
+<body class="antialiased p-3 sm:p-5 md:p-6">
 
     <!-- Main Container -->
-    <main class="max-w-7xl mx-auto space-y-8">
+    <div class="max-w-[1440px] mx-auto space-y-4">
 
-        <!-- STEP 1: IMPORT DATA -->
-        <section class="bg-white rounded-3xl border border-slate-100 p-6 md:p-8 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div class="flex items-center gap-3">
-                    <span class="w-8 h-8 rounded-xl bg-pink-100 text-pink-700 font-bold flex items-center justify-center text-sm shadow-sm">1</span>
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-800">Nhập danh sách học phần từ Portal</h2>
-                        <p class="text-xs text-slate-500">Dán mã HTML bảng đăng ký môn học hoặc tải file HTML lên</p>
-                    </div>
+        <!-- Compact Bento Header -->
+        <header class="bento-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 no-print">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 flex items-center justify-center rounded-xl" style="background: var(--logo-bg); color: var(--logo-color); border: var(--border-width) solid var(--border-color);">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="3" />
+                        <path d="M16 2v4M8 2v4M3 10h18" />
+                    </svg>
                 </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">TKB Creator & Optimizer</h1>
+                    <p class="text-sm font-medium" style="color: var(--text-secondary);">Tự động tạo & tối ưu hóa Thời Khóa Biểu không trùng giờ</p>
+                </div>
+            </div>
 
-                <div class="flex items-center gap-2">
-                    <label class="cursor-pointer px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-xl transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-file-arrow-up"></i> Tải file HTML/TXT
-                        <input type="file" id="fileUpload" accept=".html,.htm,.txt" class="hidden" onchange="handleFileUpload(event)">
-                    </label>
-                    <button onclick="clearAllData()" class="px-3 py-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 text-xs font-medium rounded-xl transition flex items-center gap-1">
-                        <i class="fa-solid fa-trash"></i> Xóa
+            <!-- Theme Switcher + Quick Actions -->
+            <div class="flex items-center flex-wrap gap-2.5">
+                <div class="flex items-center p-1 gap-1" style="background: var(--bg-muted); border: var(--border-width) solid var(--border-color); border-radius: var(--radius-ctrl);" role="group" aria-label="Chuyển đổi giao diện">
+                    <button type="button" onclick="setTheme('light')" data-theme-btn="light" data-active="true" class="theme-pill px-3.5 py-1.5 text-sm font-bold rounded-lg transition cursor-pointer">
+                        Sáng
+                    </button>
+                    <button type="button" onclick="setTheme('dark')" data-theme-btn="dark" data-active="false" class="theme-pill px-3.5 py-1.5 text-sm font-bold rounded-lg transition cursor-pointer">
+                        Tối
+                    </button>
+                    <button type="button" onclick="setTheme('pop')" data-theme-btn="pop" data-active="false" class="theme-pill px-3.5 py-1.5 text-sm font-bold rounded-lg transition cursor-pointer">
+                        Pop
                     </button>
                 </div>
+
+                <button type="button" onclick="openImportModal()" class="ui-btn px-4 py-2 text-sm font-bold flex items-center gap-1.5" style="background: var(--color-primary); color: var(--on-primary);">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                    Nhập HTML Portal
+                </button>
+                <button type="button" onclick="openHelperModal()" class="ui-btn px-4 py-2 text-sm font-bold flex items-center gap-1.5" style="background: var(--bg-muted); color: var(--text-primary);">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9z"/></svg>
+                    Script 1-Click
+                </button>
+                <button type="button" onclick="loadSampleData()" class="ui-btn px-4 py-2 text-sm font-bold flex items-center gap-1.5" style="background: var(--bg-card); color: var(--text-primary);">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+                    Dữ liệu mẫu
+                </button>
             </div>
+        </header>
 
-            <!-- HTML Input Area -->
-            <div class="space-y-4">
-                <div class="relative">
-                    <textarea id="htmlInput" rows="5" placeholder="Dán mã HTML bảng môn học từ web portal trường tại đây (hỗ trợ thẻ <table>, <tr>, thẻ data-bind như trong ví dụ)..." class="w-full p-4 rounded-2xl border border-slate-200 focus:border-purple-400 focus:ring-4 focus:ring-purple-100 font-mono text-xs text-slate-700 transition resize-y outline-none bg-slate-50/50"></textarea>
-                </div>
-
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div id="parseStatus" class="text-xs text-slate-500 flex items-center gap-2">
-                        <i class="fa-solid fa-circle-info text-purple-400"></i> Chưa có dữ liệu học phần
-                    </div>
-                    <button id="btnParse" onclick="parseCoursesFromInput()" class="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white text-sm font-semibold rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-bolt"></i> Xử lý dữ liệu học phần
-                    </button>
-                </div>
+        <!-- Welcome Empty State (Shown before any courses are loaded) -->
+        <section id="welcomeEmptyState" class="bento-card p-8 md:p-12 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center" style="background: var(--logo-bg); color: var(--logo-color); border: var(--border-width) solid var(--border-color);">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="3" />
+                    <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" />
+                </svg>
             </div>
-        </section>
-
-        <!-- STEP 2: COURSE SELECTION & SECTION CUSTOMIZATION -->
-        <section id="step2Section" class="bg-white rounded-3xl border border-slate-100 p-6 md:p-8 shadow-sm hidden">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
-                <div class="flex items-center gap-3">
-                    <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 font-bold flex items-center justify-center text-sm shadow-sm">2</span>
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-800">Chọn môn học đăng ký trong học kỳ</h2>
-                        <p class="text-xs text-slate-500">Tick chọn môn bạn muốn học (môn được chọn sẽ tự động đưa lên đầu danh sách)</p>
-                    </div>
-                </div>
-
-                <!-- Search & Filters for Courses -->
-                <div class="flex flex-wrap items-center gap-3">
-                    <div class="relative">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="searchCourseInput" onkeyup="filterCourseList()" placeholder="Tìm theo mã hoặc tên môn..." class="pl-9 pr-4 py-2 text-xs rounded-xl border border-slate-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 outline-none w-52 sm:w-64 transition">
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <button onclick="selectAllCourses(true)" class="px-3 py-1.5 text-xs font-medium text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-xl transition">
-                            Chọn tất cả
-                        </button>
-                        <button onclick="selectAllCourses(false)" class="px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
-                            Bỏ chọn
-                        </button>
-                    </div>
-                </div>
+            <div class="max-w-lg mx-auto space-y-2">
+                <h2 class="text-xl font-bold">Chưa có dữ liệu học phần</h2>
+                <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+                    Nhấn <strong>Nhập HTML Portal</strong> để dán mã HTML hoặc tải file từ cổng đăng ký học phần, hoặc dùng <strong>Dữ liệu mẫu</strong> để trải nghiệm ngay.
+                </p>
             </div>
-
-            <!-- Limit Information & Editable Controls Banner -->
-            <div id="limitBanner" class="mb-6 p-4 rounded-2xl bg-gradient-to-r from-purple-50/80 via-pink-50/80 to-indigo-50/80 border border-purple-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-white text-purple-700 flex items-center justify-center font-bold text-base shadow-sm border border-purple-100">
-                        <i class="fa-solid fa-graduation-cap"></i>
-                    </div>
-                    <div>
-                        <h4 class="text-xs font-bold text-slate-800 flex items-center gap-2">
-                            <span>Giới hạn đăng ký học phần</span>
-                            <span id="limitDetectedBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-semibold hidden">Tự động nhận diện</span>
-                        </h4>
-                        <p class="text-[11px] text-slate-500" id="portalRegDetailsText">Giới hạn số tín chỉ và số môn tối đa trong học kỳ</p>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3">
-                    <div class="flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-xl border border-purple-100 text-xs shadow-sm">
-                        <span class="text-slate-600 font-medium">Số môn tối đa:</span>
-                        <input type="number" id="inputMaxSubjects" value="6" min="1" max="30" oninput="handleLimitChange()" class="w-12 text-center font-bold text-purple-700 outline-none bg-purple-50/70 rounded-lg py-0.5 border border-purple-200">
-                        <span class="text-slate-400 text-[11px]">môn</span>
-                    </div>
-
-                    <div class="flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-xl border border-pink-100 text-xs shadow-sm">
-                        <span class="text-slate-600 font-medium">Số TC tối đa:</span>
-                        <input type="number" id="inputMaxCredits" value="24" min="1" max="60" oninput="handleLimitChange()" class="w-12 text-center font-bold text-pink-600 outline-none bg-pink-50/70 rounded-lg py-0.5 border border-pink-200">
-                        <span class="text-slate-400 text-[11px]">TC</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Course Selection Grid -->
-            <div id="courseListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[600px] overflow-y-auto pr-1">
-                <!-- Courses injected dynamically -->
-            </div>
-
-            <!-- Sticky Selection Summary & Generate Button -->
-            <div id="selectionSummaryContainer" class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 bg-purple-50/50 p-4 rounded-2xl border border-purple-100/60 transition-all">
-                <div class="flex items-center gap-4">
-                    <div id="summaryIconBox" class="w-10 h-10 rounded-xl bg-purple-200/70 text-purple-800 flex items-center justify-center font-bold text-lg transition">
-                        <i class="fa-solid fa-list-check"></i>
-                    </div>
-                    <div>
-                        <div class="text-sm font-bold text-slate-800 flex items-center gap-2 flex-wrap">
-                            <span>Đã chọn:</span>
-                            <span id="selectedCountDisplay" class="font-extrabold text-purple-700"><span id="selectedCount">0</span> / <span id="maxSubjectsDisplay">6</span> môn</span>
-                            <span class="text-slate-300">•</span>
-                            <span id="selectedCreditsDisplay" class="font-extrabold text-pink-600"><span id="selectedCredits">0</span> / <span id="maxCreditsDisplay">24</span> tín chỉ</span>
-                        </div>
-                        <div id="limitWarningMessage" class="text-xs text-slate-500 mt-0.5">
-                            Mỗi môn sẽ tự động chọn 1 lớp phù hợp không bị trùng giờ
-                        </div>
-                    </div>
-                </div>
-
-                <button onclick="solveSchedules()" class="w-full sm:w-auto px-8 py-3 bg-gradient-to-r from-purple-600 via-pink-600 to-indigo-600 hover:opacity-95 text-white font-bold text-sm rounded-2xl shadow-md shadow-purple-200/50 transition flex items-center justify-center gap-2.5">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> Tạo & Xếp Thời Khóa Biểu
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button type="button" onclick="openImportModal()" class="ui-btn px-5 py-2.5 text-sm font-bold flex items-center gap-2" style="background: var(--color-primary); color: var(--on-primary);">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                    Nhập HTML Portal
+                </button>
+                <button type="button" onclick="loadSampleData()" class="ui-btn px-5 py-2.5 text-sm font-bold flex items-center gap-2" style="background: var(--color-accent); color: var(--on-accent);">
+                    Dùng dữ liệu mẫu demo
                 </button>
             </div>
         </section>
 
-        <!-- STEP 3: SCHEDULE RESULTS, VISUAL CALENDAR, SORT & FILTER -->
-        <section id="step3Section" class="bg-white rounded-3xl border border-slate-100 p-6 md:p-8 shadow-sm hidden">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
-                <div class="flex items-center gap-3">
-                    <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm shadow-sm">3</span>
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-800">Kết quả Thời Khóa Biểu khả thi</h2>
-                        <p class="text-xs text-slate-500">Tìm thấy <span id="totalFoundCount" class="font-bold text-purple-700">0</span> phương án không trùng lịch</p>
+        <!-- BENTO 2-COLUMN WORKSPACE (35% Left / 65% Right) -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- STEP 2: LEFT COLUMN (4/12) - Limits & Course Selection -->
+            <section id="step2Section" class="lg:col-span-4 space-y-4 hidden no-print">
+
+                <!-- Bento Tile 1: Semester Limits -->
+                <div id="limitBanner" class="bento-card p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-base font-bold">Giới hạn đăng ký học kỳ</h2>
+                        <span id="limitDetectedBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold hidden" style="background: var(--badge-valid-bg); color: var(--badge-valid-text); border: var(--border-width) solid var(--border-color);">Tự động nhận diện</span>
                     </div>
-                </div>
+                    <p class="text-xs leading-relaxed" style="color: var(--text-secondary);" id="portalRegDetailsText">Giới hạn số tín chỉ và số môn tối đa trong học kỳ</p>
 
-                <!-- Export & Share Buttons -->
-                <div class="flex flex-wrap items-center gap-2 no-print">
-                    <button onclick="exportToImage()" class="px-3.5 py-2 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200/60 rounded-xl transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-camera"></i> Tải ảnh TKB (PNG)
-                    </button>
-                    <button onclick="window.print()" class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-print"></i> In / Lưu PDF
-                    </button>
-                    <button onclick="copyClassCodes()" class="px-3.5 py-2 text-xs font-semibold text-pink-700 bg-pink-50 hover:bg-pink-100 border border-pink-200/60 rounded-xl transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-copy"></i> Sao chép mã lớp
-                    </button>
-                </div>
-            </div>
-
-            <!-- FILTERS & SORTING BAR -->
-            <div class="bg-slate-50/80 p-5 rounded-2xl border border-slate-100 mb-6 space-y-4 no-print">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <!-- Sort Option -->
-                    <div class="flex items-center gap-3">
-                        <label class="text-xs font-bold text-slate-700 whitespace-nowrap flex items-center gap-1.5">
-                            <i class="fa-solid fa-arrow-down-wide-short text-purple-500"></i> Sắp xếp theo:
-                        </label>
-                        <select id="sortBySelect" onchange="applyFiltersAndSort()" class="px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white font-medium text-slate-700 focus:border-purple-400 focus:ring-2 focus:ring-purple-100 outline-none">
-                            <option value="days_off_desc">Nhiều ngày nghỉ nhất (Học dồn ngày)</option>
-                            <option value="days_off_asc">Ít ngày nghỉ nhất (Lịch học rải đều)</option>
-                            <option value="study_days_asc">Số ngày đi học ít nhất</option>
-                            <option value="study_days_desc">Số ngày đi học nhiều nhất</option>
-                        </select>
-                    </div>
-
-                    <!-- Days Off Filter -->
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                            <i class="fa-solid fa-bed text-pink-500"></i> Bắt buộc nghỉ vào:
-                        </span>
-                        <div class="flex flex-wrap items-center gap-1.5" id="daysOffCheckboxGroup">
-                            <label class="day-off-chip cursor-pointer px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white hover:bg-pink-50 transition flex items-center gap-1">
-                                <input type="checkbox" value="2" onchange="applyFiltersAndSort()" class="accent-pink-600 rounded"> T2
-                            </label>
-                            <label class="day-off-chip cursor-pointer px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white hover:bg-pink-50 transition flex items-center gap-1">
-                                <input type="checkbox" value="3" onchange="applyFiltersAndSort()" class="accent-pink-600 rounded"> T3
-                            </label>
-                            <label class="day-off-chip cursor-pointer px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white hover:bg-pink-50 transition flex items-center gap-1">
-                                <input type="checkbox" value="4" onchange="applyFiltersAndSort()" class="accent-pink-600 rounded"> T4
-                            </label>
-                            <label class="day-off-chip cursor-pointer px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white hover:bg-pink-50 transition flex items-center gap-1">
-                                <input type="checkbox" value="5" onchange="applyFiltersAndSort()" class="accent-pink-600 rounded"> T5
-                            </label>
-                            <label class="day-off-chip cursor-pointer px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white hover:bg-pink-50 transition flex items-center gap-1">
-                                <input type="checkbox" value="6" onchange="applyFiltersAndSort()" class="accent-pink-600 rounded"> T6
-                            </label>
-                            <label class="day-off-chip cursor-pointer px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white hover:bg-pink-50 transition flex items-center gap-1">
-                                <input type="checkbox" value="7" onchange="applyFiltersAndSort()" class="accent-pink-600 rounded"> T7
-                            </label>
-                            <label class="day-off-chip cursor-pointer px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white hover:bg-pink-50 transition flex items-center gap-1">
-                                <input type="checkbox" value="8" onchange="applyFiltersAndSort()" class="accent-pink-600 rounded"> CN
-                            </label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- EMPTY SCHEDULE VIEW (Shown when 0 results found) -->
-            <div id="emptyScheduleView" class="text-center py-14 bg-slate-50/60 rounded-3xl border border-dashed border-slate-200 space-y-3 hidden mb-6">
-                <div class="w-16 h-16 mx-auto rounded-3xl bg-pink-100 text-pink-500 flex items-center justify-center text-2xl shadow-inner">
-                    <i class="fa-solid fa-calendar-xmark"></i>
-                </div>
-                <h3 class="text-base font-bold text-slate-700">Không tìm thấy thời khóa biểu khả thi</h3>
-                <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                    Các môn bạn chọn đang bị trùng lịch với nhau hoặc tiêu chí lọc ngày nghỉ quá khắt khe. Hãy thử bỏ chọn bớt ngày nghỉ hoặc cho phép thêm các lớp khác.
-                </p>
-            </div>
-
-            <!-- HAS SCHEDULE CONTENT WRAPPER -->
-            <div id="hasScheduleContent" class="space-y-6">
-                <!-- Schedule Carousel & Navigator -->
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-purple-50/70 p-4 rounded-2xl border border-purple-100/60 no-print">
-                    <div class="flex items-center gap-3">
-                        <button onclick="prevSchedule()" class="w-9 h-9 rounded-xl bg-white hover:bg-purple-100 text-purple-700 font-bold border border-purple-200/60 flex items-center justify-center transition shadow-sm">
-                            <i class="fa-solid fa-chevron-left"></i>
-                        </button>
-                        <div class="text-sm font-bold text-slate-800">
-                            Phương án <span id="currentScheduleIdxText" class="text-purple-700 font-extrabold text-base">1</span> / <span id="maxScheduleIdxText">1</span>
-                        </div>
-                        <button onclick="nextSchedule()" class="w-9 h-9 rounded-xl bg-white hover:bg-purple-100 text-purple-700 font-bold border border-purple-200/60 flex items-center justify-center transition shadow-sm">
-                            <i class="fa-solid fa-chevron-right"></i>
-                        </button>
-                    </div>
-
-                    <!-- Schedule Highlights -->
-                    <div class="flex flex-wrap items-center gap-2" id="currentScheduleBadges">
-                        <!-- Badges injected dynamically -->
-                    </div>
-                </div>
-
-                <!-- VISUAL TIMETABLE GRID (Exportable) -->
-                <div id="printableTimetableArea" class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm print-full">
-                    <!-- Timetable Header Info -->
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
-                        <div>
-                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                                <i class="fa-solid fa-calendar-check text-pink-500"></i> Lịch học trong tuần
-                            </h3>
-                            <p class="text-xs text-slate-500" id="timetableSubtitle">Đang xem phương án 1</p>
-                        </div>
-                        <div class="text-xs font-semibold text-purple-700 bg-purple-50 px-3 py-1.5 rounded-xl border border-purple-100">
-                            Học kỳ mới • Tổng cộng <span id="gridTotalCredits">0</span> tín chỉ
-                        </div>
-                    </div>
-
-                    <!-- Timetable Grid -->
-                    <div class="overflow-x-auto">
-                        <div class="min-w-[700px] border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/30">
-                            <!-- Days of Week Header -->
-                            <div class="grid grid-cols-8 bg-slate-100 text-slate-700 text-xs font-bold text-center border-b border-slate-200">
-                                <div class="p-3 border-r border-slate-200 bg-slate-200/60 text-slate-600">Giờ / Thứ</div>
-                                <div class="p-3 border-r border-slate-200">Thứ 2</div>
-                                <div class="p-3 border-r border-slate-200">Thứ 3</div>
-                                <div class="p-3 border-r border-slate-200">Thứ 4</div>
-                                <div class="p-3 border-r border-slate-200">Thứ 5</div>
-                                <div class="p-3 border-r border-slate-200">Thứ 6</div>
-                                <div class="p-3 border-r border-slate-200">Thứ 7</div>
-                                <div class="p-3">Chủ Nhật</div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div class="p-3 rounded-xl" style="background: var(--bg-muted); border: var(--border-width) solid var(--border-color);">
+                            <label for="inputMaxSubjects" class="block text-xs font-semibold" style="color: var(--text-secondary);">Môn tối đa</label>
+                            <div class="flex items-center gap-1 mt-1.5">
+                                <input type="number" id="inputMaxSubjects" value="6" min="1" max="30" oninput="handleLimitChange()" class="ui-input w-full text-center font-heading font-bold text-sm py-1 outline-none">
                             </div>
+                        </div>
 
-                            <!-- Time Slots Body (07:00 to 18:00) -->
-                            <div class="relative" id="timetableBody" style="min-height: 520px;">
-                                <!-- Time Rows and Grid lines generated via JS -->
+                        <div class="p-3 rounded-xl" style="background: var(--bg-muted); border: var(--border-width) solid var(--border-color);">
+                            <label for="inputMinCredits" class="block text-xs font-semibold" style="color: var(--text-secondary);">TC tối thiểu</label>
+                            <div class="flex items-center gap-1 mt-1.5">
+                                <input type="number" id="inputMinCredits" value="10" min="0" max="60" oninput="handleLimitChange()" class="ui-input w-full text-center font-heading font-bold text-sm py-1 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-xl" style="background: var(--badge-valid-bg); border: var(--border-width) solid var(--border-color);">
+                            <label for="inputMaxCredits" class="block text-xs font-semibold" style="color: var(--badge-valid-text);">TC tối đa</label>
+                            <div class="flex items-center gap-1 mt-1.5">
+                                <input type="number" id="inputMaxCredits" value="24" min="1" max="60" oninput="handleLimitChange()" class="ui-input w-full text-center font-heading font-bold text-sm py-1 outline-none">
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- REGISTERED CLASSES TABLE FOR CURRENT SCHEDULE -->
-                <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
-                    <div class="p-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600">
-                            <i class="fa-solid fa-list-ul mr-1.5 text-purple-500"></i> Danh sách lớp học phần trong phương án này
-                        </h4>
-                        <span class="text-xs font-medium text-slate-500" id="classTableCount">0 lớp</span>
+                <!-- Bento Tile 2: Course Selection & Generate CTA -->
+                <div class="bento-card p-5 space-y-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-base font-bold">Chọn môn học</h2>
+                        <div class="flex items-center gap-2 text-xs font-bold">
+                            <button type="button" onclick="selectAllCourses(true)" class="hover:underline cursor-pointer" style="color: var(--color-primary);">Chọn hết</button>
+                            <span style="color: var(--border-color);">|</span>
+                            <button type="button" onclick="selectAllCourses(false)" class="hover:underline cursor-pointer" style="color: var(--text-secondary);">Bỏ chọn</button>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style="color: var(--text-secondary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input type="text" id="searchCourseInput" onkeyup="filterCourseList()" placeholder="Tìm theo mã hoặc tên môn..." class="ui-input w-full pl-9 pr-3 py-2.5 text-sm font-medium outline-none">
+                    </div>
+
+                    <!-- Course List -->
+                    <div id="courseListContainer" class="space-y-2.5 max-h-[440px] overflow-y-auto pr-1">
+                        <!-- Courses injected dynamically -->
+                    </div>
+
+                    <!-- Selection Summary & Generate Button -->
+                    <div id="selectionSummaryContainer" class="p-4 rounded-xl space-y-3 transition-all" style="background: var(--bg-muted); border: var(--border-width) solid var(--border-color);">
+                        <div class="flex items-center gap-3">
+                            <div id="summaryIconBox" class="w-10 h-10 rounded-xl flex items-center justify-center text-base shrink-0" style="background: var(--bg-card); color: var(--color-primary); border: var(--border-width) solid var(--border-color);">
+                                <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold flex items-center gap-1.5 flex-wrap">
+                                    <span>Đã chọn:</span>
+                                    <span id="selectedCountDisplay" class="font-extrabold" style="color: var(--color-primary);"><span id="selectedCount">0</span> / <span id="maxSubjectsDisplay">6</span> môn</span>
+                                    <span style="color: var(--text-secondary);">•</span>
+                                    <span id="selectedCreditsDisplay" class="font-extrabold" style="color: var(--color-accent);"><span id="selectedCredits">0</span> / <span id="minCreditsDisplay">10</span>–<span id="maxCreditsDisplay">24</span> TC</span>
+                                </div>
+                                <div id="limitWarningMessage" class="text-xs mt-0.5" style="color: var(--text-secondary);">
+                                    Mỗi môn tự chọn 1 lớp không trùng giờ
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="btnSolveSchedules" onclick="solveSchedules()" class="ui-btn w-full py-3 font-heading font-bold text-sm flex items-center justify-center gap-2" style="background: var(--color-accent); color: var(--on-accent);">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9z"/></svg>
+                            Tạo & Xếp Thời Khóa Biểu
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 3: RIGHT COLUMN (8/12) - Unified Workspace (Filters + Navigator + Timetable) & Class Table -->
+            <section id="step3Section" class="lg:col-span-8 space-y-4 hidden">
+
+                <!-- UNIFIED SEAMLESS WORKSPACE CARD -->
+                <div class="bento-card overflow-hidden">
+                    <!-- Part 1: Header, Export & Filters -->
+                    <div class="p-4 sm:p-5 space-y-3.5 no-print" style="border-bottom: var(--border-width) solid var(--border-color);">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-base font-bold">Kết quả Thời Khóa Biểu khả thi</h2>
+                                <p class="text-sm" style="color: var(--text-secondary);">Tìm thấy <span id="totalFoundCount" class="font-bold font-mono-code" style="color: var(--color-primary);">0</span> phương án không trùng lịch</p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="exportToImage()" class="ui-btn px-3.5 py-2 text-xs font-bold flex items-center gap-1.5" style="background: var(--color-primary); color: var(--on-primary);">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                                    Tải ảnh PNG
+                                </button>
+                                <button type="button" onclick="window.print()" class="ui-btn px-3.5 py-2 text-xs font-bold flex items-center gap-1.5" style="background: var(--bg-card); color: var(--text-primary);">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                                    In / PDF
+                                </button>
+                                <button type="button" onclick="copyClassCodes()" class="ui-btn px-3.5 py-2 text-xs font-bold flex items-center gap-1.5" style="background: var(--bg-muted); color: var(--text-primary);">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                    Copy mã lớp
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Filters & Sort Bar -->
+                        <div class="pt-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3" style="border-top: 1px dashed var(--border-color);">
+                            <div class="flex items-center gap-2">
+                                <label for="sortBySelect" class="text-xs font-bold whitespace-nowrap" style="color: var(--text-secondary);">Sắp xếp:</label>
+                                <select id="sortBySelect" onchange="applyFiltersAndSort()" class="ui-input px-3 py-1.5 text-sm font-semibold outline-none">
+                                    <option value="days_off_desc">Nhiều ngày nghỉ nhất (Học dồn)</option>
+                                    <option value="days_off_asc">Ít ngày nghỉ nhất (Rải đều)</option>
+                                    <option value="study_days_asc">Số ngày đi học ít nhất</option>
+                                    <option value="study_days_desc">Số ngày đi học nhiều nhất</option>
+                                </select>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-xs font-bold mr-1" style="color: var(--text-secondary);">Bắt buộc nghỉ:</span>
+                                <div class="flex flex-wrap items-center gap-1.5" id="daysOffCheckboxGroup">
+                                    <label class="day-off-chip cursor-pointer px-3 py-1.5 text-xs font-bold flex items-center gap-1">
+                                        <input type="checkbox" value="2" onchange="applyFiltersAndSort()" class="hidden"> T2
+                                    </label>
+                                    <label class="day-off-chip cursor-pointer px-3 py-1.5 text-xs font-bold flex items-center gap-1">
+                                        <input type="checkbox" value="3" onchange="applyFiltersAndSort()" class="hidden"> T3
+                                    </label>
+                                    <label class="day-off-chip cursor-pointer px-3 py-1.5 text-xs font-bold flex items-center gap-1">
+                                        <input type="checkbox" value="4" onchange="applyFiltersAndSort()" class="hidden"> T4
+                                    </label>
+                                    <label class="day-off-chip cursor-pointer px-3 py-1.5 text-xs font-bold flex items-center gap-1">
+                                        <input type="checkbox" value="5" onchange="applyFiltersAndSort()" class="hidden"> T5
+                                    </label>
+                                    <label class="day-off-chip cursor-pointer px-3 py-1.5 text-xs font-bold flex items-center gap-1">
+                                        <input type="checkbox" value="6" onchange="applyFiltersAndSort()" class="hidden"> T6
+                                    </label>
+                                    <label class="day-off-chip cursor-pointer px-3 py-1.5 text-xs font-bold flex items-center gap-1">
+                                        <input type="checkbox" value="7" onchange="applyFiltersAndSort()" class="hidden"> T7
+                                    </label>
+                                    <label class="day-off-chip cursor-pointer px-3 py-1.5 text-xs font-bold flex items-center gap-1">
+                                        <input type="checkbox" value="8" onchange="applyFiltersAndSort()" class="hidden"> CN
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Empty Schedule View -->
+                    <div id="emptyScheduleView" class="text-center py-14 px-6 space-y-3 hidden">
+                        <div class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center text-xl" style="background: var(--bg-muted); color: var(--color-danger); border: var(--border-width) solid var(--border-color);">
+                            <i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="text-base font-bold">Không tìm thấy thời khóa biểu khả thi</h3>
+                        <p class="text-sm max-w-md mx-auto leading-relaxed" style="color: var(--text-secondary);">
+                            Các môn bạn chọn đang bị trùng lịch với nhau hoặc tiêu chí lọc ngày nghỉ quá khắt khe. Hãy thử bỏ chọn bớt ngày nghỉ hoặc cho phép thêm các lớp khác.
+                        </p>
+                    </div>
+
+                    <!-- Has Schedule Content (Seamless Navigator + Timetable Grid) -->
+                    <div id="hasScheduleContent">
+                        <!-- Part 2: Seamless Navigator Bar -->
+                        <div class="px-4 sm:px-5 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 no-print" style="background: var(--bg-muted); border-bottom: var(--border-width) solid var(--border-color);">
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="prevSchedule()" aria-label="Phương án trước" class="ui-btn w-9 h-9 flex items-center justify-center text-base font-bold" style="background: var(--bg-card);">‹</button>
+                                <div class="px-4 py-1.5 text-sm font-bold rounded-xl" style="background: var(--color-primary); color: var(--on-primary); border: var(--border-width) solid var(--border-color);">
+                                    Phương án <span id="currentScheduleIdxText" class="font-mono-code">1</span> / <span id="maxScheduleIdxText" class="font-mono-code">1</span>
+                                </div>
+                                <button type="button" onclick="nextSchedule()" aria-label="Phương án tiếp theo" class="ui-btn w-9 h-9 flex items-center justify-center text-base font-bold" style="background: var(--bg-card);">›</button>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2" id="currentScheduleBadges">
+                                <!-- Badges injected dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Part 3: Visual Timetable Grid (Exportable) -->
+                        <div id="printableTimetableArea" class="p-4 sm:p-5 print-full">
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-3 mb-3">
+                                <div>
+                                    <h3 class="text-base font-bold">Lịch học trong tuần</h3>
+                                    <p class="text-xs" style="color: var(--text-secondary);" id="timetableSubtitle">Đang xem phương án 1 • Bấm vào từng lớp để xem chi tiết</p>
+                                </div>
+                                <div class="text-xs font-bold px-3 py-1.5 rounded-xl" style="background: var(--badge-valid-bg); color: var(--badge-valid-text); border: var(--border-width) solid var(--border-color);">
+                                    Tổng cộng <span id="gridTotalCredits" class="font-mono-code">0</span> tín chỉ
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <div class="min-w-[720px] rounded-xl overflow-hidden" style="border: var(--border-width) solid var(--border-color); background: var(--bg-canvas);">
+                                    <div class="grid grid-cols-8 gap-1 p-1.5 text-xs font-bold text-center" style="border-bottom: var(--border-width) solid var(--border-color); color: var(--text-secondary);">
+                                        <div class="day-head-pill day-head-time">Giờ / Thứ</div>
+                                        <div class="day-head-pill">Thứ 2</div>
+                                        <div class="day-head-pill">Thứ 3</div>
+                                        <div class="day-head-pill">Thứ 4</div>
+                                        <div class="day-head-pill">Thứ 5</div>
+                                        <div class="day-head-pill">Thứ 6</div>
+                                        <div class="day-head-pill">Thứ 7</div>
+                                        <div class="day-head-pill">CN</div>
+                                    </div>
+
+                                    <div class="relative" id="timetableBody" style="min-height: 704px;">
+                                        <!-- Time Rows and Event Cards generated via JS -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bento Tile: Registered Classes Table -->
+                <div class="bento-card overflow-hidden">
+                    <div class="px-5 py-3.5 flex items-center justify-between" style="background: var(--table-head-bg); color: var(--table-head-text); border-bottom: var(--border-width) solid var(--border-color);">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider">Danh sách lớp học phần trong phương án</h4>
+                        <span class="text-xs font-bold font-mono-code" id="classTableCount">0 lớp</span>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs text-slate-600">
-                            <thead class="bg-slate-50/60 text-slate-500 border-b border-slate-100 font-semibold">
+                        <table class="w-full text-left text-sm">
+                            <thead style="background: var(--bg-canvas); border-bottom: var(--border-width) solid var(--border-color);">
                                 <tr>
-                                    <th class="p-3 text-center">STT</th>
-                                    <th class="p-3">Mã MH</th>
-                                    <th class="p-3">Tên môn học</th>
-                                    <th class="p-3 text-center">Mã lớp HP</th>
-                                    <th class="p-3 text-center">Số TC</th>
-                                    <th class="p-3">Lịch Lý Thuyết</th>
-                                    <th class="p-3">Lịch Thực Hành</th>
+                                    <th class="p-3 text-center text-xs">STT</th>
+                                    <th class="p-3 text-xs">Mã MH</th>
+                                    <th class="p-3 text-xs">Tên môn học</th>
+                                    <th class="p-3 text-center text-xs">Mã lớp HP</th>
+                                    <th class="p-3 text-center text-xs">TC</th>
+                                    <th class="p-3 text-xs">Lịch Lý Thuyết</th>
+                                    <th class="p-3 text-xs">Lịch Thực Hành</th>
                                 </tr>
                             </thead>
-                            <tbody id="selectedClassesTableBody" class="divide-y divide-slate-100 font-medium">
+                            <tbody id="selectedClassesTableBody" class="font-medium text-xs sm:text-sm">
                                 <!-- Rows injected dynamically -->
                             </tbody>
                         </table>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
+        </main>
+    </div>
 
-    </main>
-
-    <!-- CENTERED MODAL: CLASS SELECTION FOR A COURSE -->
-    <div id="classSelectionModal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-7 shadow-2xl border border-slate-100 space-y-5 max-h-[85vh] flex flex-col">
-            <!-- Modal Header -->
-            <div class="flex items-start justify-between pb-3 border-b border-slate-100">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-base">
-                        <i class="fa-solid fa-layer-group"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span id="modalCourseCodeBadge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-purple-100 text-purple-700">CODE</span>
-                            <span id="modalCourseCreditsBadge" class="text-xs text-slate-500 font-semibold">0 TC</span>
-                        </div>
-                        <h3 id="modalCourseTitle" class="text-sm font-bold text-slate-800 mt-1">Tên môn học</h3>
-                    </div>
+    <!-- MODAL 1: IMPORT PORTAL HTML (Hidden from main page to keep layout compact) -->
+    <div id="importModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bento-card max-w-2xl w-full p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold">Nhập danh sách học phần từ Portal</h2>
+                    <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Dán mã HTML bảng đăng ký môn học hoặc tải file HTML/TXT lên</p>
                 </div>
-                <button onclick="closeClassModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs transition">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <button type="button" onclick="closeImportModal()" aria-label="Đóng hộp thoại nhập HTML" class="ui-btn w-8 h-8 flex items-center justify-center text-xs font-bold" style="background: var(--logo-bg); color: var(--logo-color);">✕</button>
             </div>
 
-            <!-- Modal Subheader Quick Actions -->
-            <div class="flex items-center justify-between text-xs text-slate-600 bg-purple-50/60 p-3 rounded-xl border border-purple-100">
-                <span class="font-medium">Chọn các lớp bạn muốn đăng ký:</span>
-                <div class="space-x-2 font-semibold">
-                    <button onclick="modalSelectAll(true)" class="text-purple-600 hover:text-purple-800">Chọn tất cả</button>
-                    <span class="text-slate-300">|</span>
-                    <button onclick="modalSelectAll(false)" class="text-slate-500 hover:text-slate-700">Bỏ chọn hết</button>
-                </div>
+            <textarea id="htmlInput" rows="7" placeholder="Dán mã HTML bảng môn học từ web portal trường tại đây (hỗ trợ thẻ <table>, <tr>, thẻ data-bind)..." class="ui-input w-full p-3.5 font-mono-code text-xs outline-none resize-y"></textarea>
+
+            <div id="parseStatus" class="text-xs flex items-center gap-2" style="color: var(--text-secondary);">
+                <i class="fa-solid fa-circle-info" style="color: var(--color-primary);" aria-hidden="true"></i> Chưa có dữ liệu học phần
             </div>
 
-            <!-- Class Checklist Items -->
-            <div id="modalClassListContainer" class="space-y-2.5 overflow-y-auto pr-1 flex-1 max-h-[360px]">
-                <!-- Injected dynamically -->
-            </div>
-
-            <!-- Modal Footer -->
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-                <span id="modalSelectionCountText" class="text-xs text-slate-500 font-medium">Đã chọn: 0 lớp</span>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2" style="border-top: var(--border-width) solid var(--border-color);">
                 <div class="flex items-center gap-2">
-                    <button onclick="closeClassModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
+                    <label class="ui-btn px-3.5 py-2 text-xs font-bold flex items-center gap-1.5" style="background: var(--badge-valid-bg); color: var(--badge-valid-text);">
+                        Tải file HTML/TXT
+                        <input type="file" id="fileUpload" accept=".html,.htm,.txt" class="hidden" onchange="handleFileUpload(event)">
+                    </label>
+                    <button type="button" onclick="clearAllData()" class="ui-btn px-3 py-2 text-xs font-bold" style="background: var(--bg-canvas); color: var(--color-danger);">
+                        Xóa dữ liệu
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeImportModal()" class="ui-btn px-4 py-2 text-xs font-bold" style="background: var(--bg-canvas);">
                         Đóng
                     </button>
-                    <button onclick="saveAndApplyClassModal()" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-check"></i> Xác nhận
+                    <button type="button" id="btnParse" onclick="parseCoursesFromInput()" class="ui-btn px-5 py-2 text-xs font-bold flex items-center gap-1.5" style="background: var(--color-primary); color: var(--on-primary);">
+                        <i class="fa-solid fa-bolt" aria-hidden="true"></i> Xử lý dữ liệu học phần
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- HELPER MODAL: BOOKMARKLET & EASY PORTAL EXTRACTION -->
-    <div id="helperModal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 md:p-8 shadow-2xl border border-slate-100 space-y-6 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+    <!-- MODAL 2: CLASS SELECTION FOR A COURSE -->
+    <div id="classSelectionModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bento-card max-w-lg w-full p-6 space-y-4 max-h-[85vh] flex flex-col">
+            <div class="flex items-start justify-between pb-3" style="border-bottom: var(--border-width) solid var(--border-color);">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="modalCourseCodeBadge" class="course-code-badge font-mono-code px-2 py-0.5 rounded-md text-xs font-bold">CODE</span>
+                        <span id="modalCourseCreditsBadge" class="text-xs font-semibold" style="color: var(--text-secondary);">0 TC</span>
                     </div>
-                    <div>
-                        <h3 class="text-base font-bold text-slate-800">Hướng dẫn lấy dữ liệu từ Web Portal</h3>
-                        <p class="text-xs text-slate-500">2 cách cực kỳ nhanh để copy danh sách môn học</p>
-                    </div>
+                    <h3 id="modalCourseTitle" class="text-sm font-bold mt-1.5">Tên môn học</h3>
                 </div>
-                <button onclick="closeHelperModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs transition">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <button type="button" onclick="closeClassModal()" aria-label="Đóng hộp thoại chọn lớp" class="ui-btn w-8 h-8 flex items-center justify-center text-xs font-bold" style="background: var(--logo-bg); color: var(--logo-color);">✕</button>
             </div>
 
-            <!-- Method 1: Bookmarklet / Console script -->
-            <div class="bg-purple-50/60 p-5 rounded-2xl border border-purple-100 space-y-3">
-                <h4 class="text-sm font-bold text-purple-900 flex items-center gap-2">
-                    <span class="w-5 h-5 rounded-full bg-purple-200 text-purple-800 text-[11px] flex items-center justify-center font-bold">1</span>
-                    Cách 1: Copy bằng Console trình duyệt (Khuyên dùng - 1 Click)
-                </h4>
-                <p class="text-xs text-purple-700 leading-relaxed">
-                    Khi đang ở trang đăng ký học phần / danh sách môn học của trường:
-                    Nhấn phím <kbd class="px-1.5 py-0.5 bg-white rounded border border-purple-200 font-mono text-[10px]">F12</kbd> (hoặc chuột phải chọn <em>Inspect / Kiểm tra</em>) &rarr; chuyển sang tab <strong>Console</strong> &rarr; dán đoạn mã bên dưới và nhấn <strong>Enter</strong>:
-                </p>
-                <div class="relative">
-                    <pre id="consoleScriptCode" class="p-3.5 pr-32 bg-slate-900 text-emerald-300 rounded-xl font-mono text-[11px] overflow-x-auto select-all leading-relaxed whitespace-pre-wrap break-all">copy((document.querySelector('[data-bind*="SoTCMax"], [data-bind*="SoMonMax"]')?.closest('.panel-default, .panel, .panel-body')?.outerHTML || document.querySelector('.panel.panel-default, .panel-body')?.outerHTML || '') + '\n' + (document.querySelector('#tblSinhVien, table')?.outerHTML || '')); alert('Đã sao chép danh sách môn học, số tín chỉ & số môn tối đa vào Clipboard!');</pre>
-                    <button type="button" onclick="copyConsoleScript()" class="absolute right-2.5 top-2.5 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 active:scale-95 text-white text-xs rounded-lg font-semibold transition flex items-center gap-1.5 shadow-sm cursor-pointer z-10">
-                        <i class="fa-solid fa-copy"></i> Sao chép lệnh
+            <div class="flex items-center justify-between text-xs p-3 rounded-xl" style="background: var(--bg-muted); border: var(--border-width) solid var(--border-color);">
+                <span class="font-semibold">Chọn các lớp bạn muốn đăng ký:</span>
+                <div class="space-x-2 font-bold">
+                    <button type="button" onclick="modalSelectAll(true)" class="hover:underline cursor-pointer" style="color: var(--color-primary);">Chọn tất cả</button>
+                    <span style="color: var(--border-color);">|</span>
+                    <button type="button" onclick="modalSelectAll(false)" class="hover:underline cursor-pointer" style="color: var(--text-secondary);">Bỏ chọn hết</button>
+                </div>
+            </div>
+
+            <div id="modalClassListContainer" class="space-y-2.5 overflow-y-auto pr-1 flex-1 max-h-[360px]">
+                <!-- Injected dynamically -->
+            </div>
+
+            <div class="pt-3 flex items-center justify-between" style="border-top: var(--border-width) solid var(--border-color);">
+                <span id="modalSelectionCountText" class="text-xs font-semibold" style="color: var(--text-secondary);">Đã chọn: 0 lớp</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeClassModal()" class="ui-btn px-4 py-2 text-xs font-bold" style="background: var(--bg-canvas);">
+                        Đóng
+                    </button>
+                    <button type="button" onclick="saveAndApplyClassModal()" class="ui-btn px-5 py-2 text-xs font-bold flex items-center gap-1.5" style="background: var(--color-primary); color: var(--on-primary);">
+                        <i class="fa-solid fa-check" aria-hidden="true"></i> Xác nhận
                     </button>
                 </div>
-                <p class="text-[11px] text-purple-600">Sau đó quay lại webapp này, nhấn <kbd class="px-1 py-0.5 bg-white rounded border text-[10px]">Ctrl + V</kbd> vào ô Bước 1 và nhấn "Xử lý dữ liệu"!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: HELPER BOOKMARKLET & EASY PORTAL EXTRACTION -->
+    <div id="helperModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bento-card max-w-2xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold">Hướng dẫn lấy dữ liệu từ Web Portal</h3>
+                    <p class="text-xs" style="color: var(--text-secondary);">2 cách cực kỳ nhanh để copy danh sách môn học</p>
+                </div>
+                <button type="button" onclick="closeHelperModal()" aria-label="Đóng hướng dẫn" class="ui-btn w-8 h-8 flex items-center justify-center text-xs font-bold" style="background: var(--logo-bg); color: var(--logo-color);">✕</button>
             </div>
 
-            <!-- Method 2: Manual copy -->
-            <div class="bg-pink-50/60 p-5 rounded-2xl border border-pink-100 space-y-2">
-                <h4 class="text-sm font-bold text-pink-900 flex items-center gap-2">
-                    <span class="w-5 h-5 rounded-full bg-pink-200 text-pink-800 text-[11px] flex items-center justify-center font-bold">2</span>
+            <div class="p-4 rounded-xl space-y-3" style="background: var(--bg-muted); border: var(--border-width) solid var(--border-color);">
+                <h4 class="text-sm font-bold flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold" style="background: var(--color-primary); color: var(--on-primary);">1</span>
+                    Cách 1: Copy bằng Console trình duyệt (Khuyên dùng - 1 Click)
+                </h4>
+                <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+                    Khi đang ở trang đăng ký học phần của trường: Nhấn <kbd class="px-1.5 py-0.5 rounded font-mono-code text-[10px]" style="background: var(--bg-card); border: 1px solid var(--border-color);">F12</kbd> &rarr; tab <strong>Console</strong> &rarr; dán đoạn mã bên dưới và nhấn <strong>Enter</strong>:
+                </p>
+                <div class="relative">
+                    <pre id="consoleScriptCode" class="p-3.5 pr-32 bg-slate-950 text-emerald-300 rounded-xl font-mono-code text-[11px] overflow-x-auto select-all leading-relaxed whitespace-pre-wrap break-all">copy((document.querySelector('[data-bind*="SoTCMax"], [data-bind*="SoMonMax"]')?.closest('.panel-default, .panel, .panel-body')?.outerHTML || document.querySelector('.panel.panel-default, .panel-body')?.outerHTML || '') + '\n' + (document.querySelector('#tblSinhVien, table')?.outerHTML || '')); alert('Đã sao chép danh sách môn học, số tín chỉ & số môn tối đa vào Clipboard!');</pre>
+                    <button type="button" onclick="copyConsoleScript()" class="ui-btn absolute right-2.5 top-2.5 px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 z-10" style="background: var(--color-primary); color: var(--on-primary);">
+                        <i class="fa-solid fa-copy" aria-hidden="true"></i> Sao chép
+                    </button>
+                </div>
+                <p class="text-[11px]" style="color: var(--text-secondary);">Sau đó quay lại webapp này, mở <strong>Nhập HTML Portal</strong>, dán vào và nhấn "Xử lý dữ liệu học phần".</p>
+            </div>
+
+            <div class="p-4 rounded-xl space-y-2" style="background: var(--bg-canvas); border: var(--border-width) solid var(--border-color);">
+                <h4 class="text-sm font-bold flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold" style="background: var(--color-accent); color: var(--on-accent);">2</span>
                     Cách 2: Chuột phải vào bảng chọn Inspect & Copy OuterHTML
                 </h4>
-                <p class="text-xs text-pink-800 leading-relaxed">
-                    Chuột phải vào một hàng bất kỳ trong bảng môn học &rarr; Chọn <strong>Inspect (Kiểm tra)</strong> &rarr; Chọn thẻ <code class="bg-white px-1 py-0.5 rounded border border-pink-200 text-pink-700">&lt;table&gt;</code> hoặc <code class="bg-white px-1 py-0.5 rounded border border-pink-200 text-pink-700">&lt;tbody&gt;</code> &rarr; Chuột phải chọn <strong>Copy &rarr; Copy outerHTML</strong> rồi dán vào webapp.
+                <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">
+                    Chuột phải vào bảng môn học &rarr; Chọn <strong>Inspect</strong> &rarr; Chọn thẻ <code class="font-mono-code px-1 py-0.5 rounded" style="background: var(--bg-muted);">&lt;table&gt;</code> &rarr; <strong>Copy &rarr; Copy outerHTML</strong> rồi dán vào hộp thoại Nhập HTML Portal.
                 </p>
             </div>
 
-            <div class="flex justify-end">
-                <button onclick="closeHelperModal()" class="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-xl transition">
+            <div class="flex flex-wrap items-center justify-end gap-2.5">
+                <button type="button" onclick="closeHelperModal()" class="ui-btn px-4 py-2 text-sm font-bold" style="background: var(--bg-canvas);">
                     Đã hiểu
+                </button>
+                <button type="button" onclick="switchHelperToImport()" class="ui-btn px-5 py-2 text-sm font-bold flex items-center gap-1.5" style="background: var(--color-primary); color: var(--on-primary);">
+                    Chuyển sang Nhập HTML Portal &rarr;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: SLOT / CLASS DETAIL MODAL (Click on any timetable block) -->
+    <div id="slotDetailModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bento-card max-w-md w-full p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3 pb-3" style="border-bottom: var(--border-width) solid var(--border-color);">
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="detailCourseCode" class="course-code-badge font-mono-code text-xs font-bold">CODE</span>
+                        <span id="detailSlotType" class="px-2 py-0.5 rounded-md text-xs font-bold" style="background: var(--bg-muted); border: var(--border-width) solid var(--border-color);">LT</span>
+                        <span id="detailCredits" class="text-xs font-bold" style="color: var(--text-secondary);">0 TC</span>
+                    </div>
+                    <h3 id="detailCourseName" class="text-base font-bold mt-1.5">Tên môn học</h3>
+                </div>
+                <button type="button" onclick="closeSlotDetailModal()" aria-label="Đóng chi tiết lớp" class="ui-btn w-8 h-8 flex items-center justify-center text-xs font-bold shrink-0" style="background: var(--logo-bg); color: var(--logo-color);">✕</button>
+            </div>
+
+            <div class="space-y-2.5 text-sm">
+                <div class="p-3 rounded-xl flex items-center justify-between gap-2" style="background: var(--bg-muted); border: var(--border-width) solid var(--border-color);">
+                    <span class="text-xs font-semibold" style="color: var(--text-secondary);">Mã lớp học phần</span>
+                    <span id="detailClassCode" class="font-mono-code font-bold">-</span>
+                </div>
+
+                <div class="p-3 rounded-xl flex items-center justify-between gap-2" style="background: var(--bg-canvas); border: var(--border-width) solid var(--border-color);">
+                    <span class="text-xs font-semibold" style="color: var(--text-secondary);">Ca học đang xem</span>
+                    <span id="detailTimeSlot" class="font-mono-code font-bold">-</span>
+                </div>
+
+                <div class="p-3 rounded-xl space-y-1.5" style="background: var(--bg-canvas); border: var(--border-width) solid var(--border-color);">
+                    <div class="text-xs font-bold" style="color: var(--text-secondary);">Toàn bộ lịch của lớp này:</div>
+                    <div class="text-xs space-y-1">
+                        <div><span class="font-bold" style="color: var(--color-primary);">Lý thuyết (LT):</span> <span id="detailLtRaw">-</span></div>
+                        <div><span class="font-bold" style="color: var(--color-accent);">Bài tập (BT):</span> <span id="detailThRaw">-</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-2 flex items-center justify-end gap-2">
+                <button type="button" onclick="copyDetailClassCode()" class="ui-btn px-4 py-2 text-xs font-bold" style="background: var(--bg-muted);">
+                    Sao chép mã lớp
+                </button>
+                <button type="button" onclick="closeSlotDetailModal()" class="ui-btn px-5 py-2 text-xs font-bold" style="background: var(--color-primary); color: var(--on-primary);">
+                    Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: LIMIT CONFIRMATION DIALOG (Replaces browser confirm/alert) -->
+    <div id="limitConfirmModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bento-card max-w-md w-full p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background: var(--bg-muted); color: var(--color-danger); border: var(--border-width) solid var(--border-color);">
+                        <i class="fa-solid fa-triangle-exclamation text-base" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold">Cảnh báo giới hạn đăng ký</h3>
+                        <p class="text-xs" style="color: var(--text-secondary);">Lựa chọn hiện tại đang ngoài ngưỡng quy định</p>
+                    </div>
+                </div>
+                <button type="button" onclick="cancelLimitConfirm()" aria-label="Đóng cảnh báo" class="ui-btn w-8 h-8 flex items-center justify-center text-xs font-bold shrink-0" style="background: var(--logo-bg); color: var(--logo-color);">✕</button>
+            </div>
+
+            <div class="p-3.5 rounded-xl space-y-2 text-sm" style="background: var(--bg-canvas); border: var(--border-width) solid var(--border-color);">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold" style="color: var(--text-secondary);">Số môn đã chọn</span>
+                    <span id="confirmSubjectsText" class="font-mono-code font-bold text-xs">0 / 6 môn</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold" style="color: var(--text-secondary);">Tổng số tín chỉ</span>
+                    <span id="confirmCreditsText" class="font-mono-code font-bold text-xs">0 TC (10–24 TC)</span>
+                </div>
+                <p id="confirmReasonText" class="text-xs font-bold pt-1" style="color: var(--color-danger); border-top: 1px dashed var(--border-color);"></p>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-1">
+                <button type="button" onclick="cancelLimitConfirm()" class="ui-btn px-4 py-2 text-xs font-bold" style="background: var(--bg-canvas);">
+                    Hủy yêu cầu
+                </button>
+                <button type="button" onclick="proceedLimitConfirm()" class="ui-btn px-5 py-2 text-xs font-bold" style="background: var(--color-accent); color: var(--on-accent);">
+                    Đồng ý, tiếp tục tạo lịch
                 </button>
             </div>
         </div>
@@ -531,13 +833,27 @@
 
     <!-- Toast Notification -->
     <div id="toastNotification" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="px-5 py-3 rounded-2xl bg-slate-900 text-white text-xs font-semibold shadow-xl flex items-center gap-2.5" id="toastMessage">
-            <i class="fa-solid fa-check text-emerald-400"></i> Thông báo
+        <div class="px-5 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl flex items-center gap-2.5 border border-slate-700" id="toastMessage">
+            <i class="fa-solid fa-check text-emerald-400" aria-hidden="true"></i> Thông báo
         </div>
     </div>
 
     <!-- Application Script -->
     <script>
+        // ==================== THEME MANAGEMENT (MASTER.md) ====================
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            try { localStorage.setItem('tkb-theme', theme); } catch (_) {}
+            document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+                btn.setAttribute('data-active', btn.dataset.themeBtn === theme ? 'true' : 'false');
+            });
+        }
+        (function initTheme() {
+            let saved = 'light';
+            try { saved = localStorage.getItem('tkb-theme') || 'light'; } catch (_) {}
+            if (['light', 'dark', 'pop'].includes(saved)) setTheme(saved);
+        })();
+
         // State variables
         let parsedCourses = [];          // Flat list of all classes
         let courseGroups = [];           // Grouped by course_code
@@ -547,34 +863,35 @@
         let currentScheduleIdx = 0;      // Active schedule view index
         let activeModalCourseCode = null;// Active course in modal
         let portalLimits = {
+            min_credits: 10,
             max_credits: 24,
             max_subjects: 6,
             reg_credits: 0,
             reg_subjects: 0
         };
+        let activeDetailClassCode = '';
 
-        // Pastel color palette for subjects in timetable
-        const PASTEL_PALETTES = [
-            { bg: '#E0E7FF', border: '#C7D2FE', text: '#3730A3', tag: '#4338CA' }, // Indigo
-            { bg: '#FCE7F3', border: '#FBCFE8', text: '#9D174D', tag: '#BE185D' }, // Pink
-            { bg: '#D1FAE5', border: '#A7F3D0', text: '#065F46', tag: '#047857' }, // Emerald
-            { bg: '#EDE9FE', border: '#DDD6FE', text: '#5B21B6', tag: '#6D28D9' }, // Lavender
-            { bg: '#FFEDD5', border: '#FED7AA', text: '#9A3412', tag: '#C2410C' }, // Peach/Orange
-            { bg: '#FEF3C7', border: '#FDE68A', text: '#92400E', tag: '#B45309' }, // Yellow/Amber
-            { bg: '#CCFBF1', border: '#99F6E4', text: '#115E59', tag: '#0F766E' }, // Teal
-            { bg: '#FFE4E6', border: '#FECDD3', text: '#9F1239', tag: '#BE123C' }, // Rose
-            { bg: '#E2E8F0', border: '#CBD5E1', text: '#334155', tag: '#475569' }, // Slate
-        ];
+        function cleanSeatText(text) {
+            return (text || '').replace(/\s*[\(\[]?\s*hết\s+chỗ\s*[\)\]]?/gi, '').replace(/\s{2,}/g, ' ').trim();
+        }
 
         // Toast Helper
         function showToast(message, icon = 'fa-check text-emerald-400') {
             const toast = document.getElementById('toastNotification');
             const msgEl = document.getElementById('toastMessage');
-            msgEl.innerHTML = `<i class="fa-solid ${icon}"></i> ${message}`;
+            msgEl.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i> ${message}`;
             toast.classList.remove('translate-y-20', 'opacity-0');
             setTimeout(() => {
                 toast.classList.add('translate-y-20', 'opacity-0');
             }, 3000);
+        }
+
+        // Import Modal
+        function openImportModal() {
+            document.getElementById('importModal').classList.remove('hidden');
+        }
+        function closeImportModal() {
+            document.getElementById('importModal').classList.add('hidden');
         }
 
         // Helper Modal
@@ -584,6 +901,53 @@
         function closeHelperModal() {
             document.getElementById('helperModal').classList.add('hidden');
         }
+        function switchHelperToImport() {
+            closeHelperModal();
+            openImportModal();
+            setTimeout(() => {
+                const input = document.getElementById('htmlInput');
+                if (input) input.focus();
+            }, 50);
+        }
+
+        // Slot Detail Modal
+        function openSlotDetailModal(slot) {
+            const sched = allSchedules[currentScheduleIdx];
+            const cls = sched ? sched.classes.find(c => c.class_code === slot.class_code) : null;
+            const dayNames = { 2: 'Thứ 2', 3: 'Thứ 3', 4: 'Thứ 4', 5: 'Thứ 5', 6: 'Thứ 6', 7: 'Thứ 7', 8: 'Chủ Nhật' };
+
+            activeDetailClassCode = slot.class_code || '';
+            const slotTypeShort = slot.type === 'TH' ? 'BT' : (slot.type === 'LT' ? 'LT' : (slot.type || 'LT'));
+            document.getElementById('detailCourseCode').textContent = slot.course_code;
+            document.getElementById('detailSlotType').textContent = slotTypeShort;
+            document.getElementById('detailCredits').textContent = `${cls ? cls.credits : (slot.credits || 0)} Tín chỉ`;
+            document.getElementById('detailCourseName').textContent = slot.course_name;
+            document.getElementById('detailClassCode').textContent = slot.class_code;
+            document.getElementById('detailTimeSlot').textContent = `${dayNames[slot.day] || ('Thứ ' + slot.day)} • ${slot.start_str} - ${slot.end_str}`;
+
+            document.getElementById('detailLtRaw').textContent = (cls && cls.schedule_lt_raw) ? cls.schedule_lt_raw : 'Không có';
+            document.getElementById('detailThRaw').textContent = (cls && cls.schedule_th_raw) ? cls.schedule_th_raw : 'Không có';
+
+            document.getElementById('slotDetailModal').classList.remove('hidden');
+        }
+        function closeSlotDetailModal() {
+            document.getElementById('slotDetailModal').classList.add('hidden');
+        }
+        function copyDetailClassCode() {
+            if (!activeDetailClassCode) return;
+            copyToClipboardHelper(activeDetailClassCode, `Đã sao chép mã lớp ${activeDetailClassCode}!`);
+        }
+
+        // Close modals on Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeImportModal();
+                closeClassModal();
+                closeHelperModal();
+                closeSlotDetailModal();
+                cancelLimitConfirm();
+            }
+        });
 
         // File upload handler
         function handleFileUpload(event) {
@@ -605,14 +969,16 @@
             selectedCourses.clear();
             classSelections = {};
             allSchedules = [];
-            portalLimits = { max_credits: 24, max_subjects: 6, reg_credits: 0, reg_subjects: 0 };
+            portalLimits = { min_credits: 10, max_credits: 24, max_subjects: 6, reg_credits: 0, reg_subjects: 0 };
             document.getElementById('inputMaxSubjects').value = 6;
+            document.getElementById('inputMinCredits').value = 10;
             document.getElementById('inputMaxCredits').value = 24;
             document.getElementById('limitDetectedBadge').classList.add('hidden');
             document.getElementById('portalRegDetailsText').textContent = 'Giới hạn số tín chỉ và số môn tối đa trong học kỳ';
             document.getElementById('step2Section').classList.add('hidden');
             document.getElementById('step3Section').classList.add('hidden');
-            document.getElementById('parseStatus').innerHTML = '<i class="fa-solid fa-circle-info text-purple-400"></i> Chưa có dữ liệu học phần';
+            document.getElementById('welcomeEmptyState').classList.remove('hidden');
+            document.getElementById('parseStatus').innerHTML = '<i class="fa-solid fa-circle-info" style="color: var(--color-primary);" aria-hidden="true"></i> Chưa có dữ liệu học phần';
             showToast('Đã xóa dữ liệu', 'fa-trash text-slate-400');
         }
 
@@ -631,11 +997,13 @@
             }
         }
 
-        // Handle user changing max limits inputs
+        // Handle user changing min/max limits inputs
         function handleLimitChange() {
             const maxSubVal = parseInt(document.getElementById('inputMaxSubjects').value);
+            const minCredVal = parseInt(document.getElementById('inputMinCredits').value);
             const maxCredVal = parseInt(document.getElementById('inputMaxCredits').value);
             if (!isNaN(maxSubVal) && maxSubVal > 0) portalLimits.max_subjects = maxSubVal;
+            if (!isNaN(minCredVal) && minCredVal >= 0) portalLimits.min_credits = minCredVal;
             if (!isNaN(maxCredVal) && maxCredVal > 0) portalLimits.max_credits = maxCredVal;
             updateSelectedSummary();
         }
@@ -650,7 +1018,7 @@
 
             const btn = document.getElementById('btnParse');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Đang xử lý...';
 
             try {
                 const res = await fetch('/api/parse-html', {
@@ -663,10 +1031,9 @@
                 if (data.status === 'success') {
                     parsedCourses = data.raw_parsed;
                     courseGroups = data.course_groups;
-                    selectedCourses.clear(); // NO pre-selected courses
+                    selectedCourses.clear();
                     classSelections = {};
 
-                    // Process portal limits
                     if (data.limits) {
                         if (data.limits.max_credits) portalLimits.max_credits = data.limits.max_credits;
                         if (data.limits.max_subjects) portalLimits.max_subjects = data.limits.max_subjects;
@@ -686,17 +1053,17 @@
                         if (portalLimits.reg_credits > 0 || portalLimits.reg_subjects > 0) {
                             document.getElementById('portalRegDetailsText').textContent = `Đã ĐK: ${portalLimits.reg_subjects} môn (${portalLimits.reg_credits} TC) • Còn lại: ${Math.max(0, portalLimits.max_subjects - portalLimits.reg_subjects)} môn (${Math.max(0, portalLimits.max_credits - portalLimits.reg_credits)} TC)`;
                         } else {
-                            document.getElementById('portalRegDetailsText').textContent = `Giới hạn: Tối đa ${portalLimits.max_subjects} môn học & ${portalLimits.max_credits} tín chỉ cho học kỳ`;
+                            document.getElementById('portalRegDetailsText').textContent = `Giới hạn: Tối đa ${portalLimits.max_subjects} môn học & ${portalLimits.max_credits} tín chỉ`;
                         }
                     }
 
                     renderCourseList();
+                    document.getElementById('welcomeEmptyState').classList.add('hidden');
                     document.getElementById('step2Section').classList.remove('hidden');
                     document.getElementById('step3Section').classList.add('hidden');
-                    document.getElementById('parseStatus').innerHTML = `<i class="fa-solid fa-check-circle text-emerald-500"></i> Đã trích xuất thành công <strong>${data.total_courses} môn học</strong> (${data.total_classes} lớp học phần)`;
+                    document.getElementById('parseStatus').innerHTML = `<i class="fa-solid fa-check-circle text-emerald-500" aria-hidden="true"></i> Đã trích xuất thành công <strong>${data.total_courses} môn học</strong> (${data.total_classes} lớp học phần)`;
+                    closeImportModal();
                     showToast(`Trích xuất thành công ${data.total_courses} môn học!`);
-                    
-                    document.getElementById('step2Section').scrollIntoView({ behavior: 'smooth' });
                 } else {
                     showToast(data.message || 'Lỗi khi trích xuất', 'fa-triangle-exclamation text-red-400');
                 }
@@ -704,7 +1071,7 @@
                 showToast('Không thể kết nối đến máy chủ', 'fa-circle-xmark text-red-400');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Xử lý dữ liệu học phần';
+                btn.innerHTML = '<i class="fa-solid fa-bolt" aria-hidden="true"></i> Xử lý dữ liệu học phần';
             }
         }
 
@@ -715,12 +1082,11 @@
 
             container.innerHTML = '';
 
-            // Sort courseGroups so selected courses jump to the top!
             const sortedGroups = [...courseGroups].sort((a, b) => {
                 const aSel = selectedCourses.has(a.course_code) ? 1 : 0;
                 const bSel = selectedCourses.has(b.course_code) ? 1 : 0;
                 if (aSel !== bSel) return bSel - aSel;
-                return 0; // retain initial relative order
+                return 0;
             });
 
             sortedGroups.forEach((group, index) => {
@@ -730,9 +1096,7 @@
                 const isSelected = selectedCourses.has(group.course_code);
                 const totalClassesCount = group.classes.length;
                 const chosenClasses = classSelections[group.course_code];
-                const colorPalette = PASTEL_PALETTES[index % PASTEL_PALETTES.length];
 
-                // Compute selected classes display text
                 let classDisplayText = '';
                 let isCustomized = false;
                 if (!chosenClasses || chosenClasses.length === 0 || chosenClasses.length === totalClassesCount) {
@@ -743,42 +1107,31 @@
                 }
 
                 const card = document.createElement('div');
-                card.className = `p-5 rounded-2xl border transition-all duration-200 ${
-                    isSelected ? 'bg-purple-50/40 border-purple-300 shadow-sm ring-1 ring-purple-200' : 'bg-white border-slate-200 hover:border-slate-300'
-                }`;
+                card.className = `course-item p-3.5 ${isSelected ? `is-selected course-tint-${index % 4}` : ''}`;
 
                 card.innerHTML = `
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="flex items-start gap-3 flex-1">
-                            <input type="checkbox" ${isSelected ? 'checked' : ''} 
-                                onchange="toggleCourseSelection('${group.course_code}', this.checked)"
-                                class="mt-1 w-4 h-4 accent-purple-600 rounded cursor-pointer">
-                            <div class="flex-1">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold" style="background-color: ${colorPalette.bg}; color: ${colorPalette.text}; border: 1px solid ${colorPalette.border}">
-                                        ${group.course_code}
-                                    </span>
-                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">
-                                        ${group.credits} TC
-                                    </span>
-                                    <span class="text-[11px] text-slate-400 font-medium">
-                                        ${totalClassesCount} lớp HP
-                                    </span>
-                                </div>
-                                <h3 class="font-bold text-sm text-slate-800 mt-1.5">${group.course_name}</h3>
+                    <div class="flex items-start gap-3">
+                        <input type="checkbox" ${isSelected ? 'checked' : ''}
+                            onchange="toggleCourseSelection('${group.course_code}', this.checked)"
+                            style="accent-color: var(--color-primary);"
+                            class="mt-1 w-4 h-4 rounded cursor-pointer">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="course-code-badge font-mono-code text-xs font-bold">${group.course_code}</span>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-md" style="background: var(--bg-card); border: var(--border-width) solid var(--border-color);">
+                                    ${group.credits} TC
+                                </span>
+                            </div>
+                            <h3 class="font-bold text-sm mt-1.5 leading-snug">${cleanSeatText(group.course_name)}</h3>
+                            <div class="mt-2 pt-2 flex items-center justify-between gap-2" style="border-top: 1px dashed var(--border-color);">
+                                <span class="text-xs truncate ${isCustomized ? 'font-bold' : 'font-medium'}" style="color: ${isCustomized ? 'var(--color-primary)' : 'var(--text-secondary)'};">
+                                    ${classDisplayText}
+                                </span>
+                                <button type="button" onclick="openClassModal('${group.course_code}')" class="text-xs font-bold hover:underline shrink-0 cursor-pointer" style="color: var(--color-primary);">
+                                    Tùy chỉnh lớp
+                                </button>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Selected Classes Info & Modal Trigger -->
-                    <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div class="text-[11px] ${isCustomized ? 'text-purple-700 font-bold' : 'text-slate-500 font-medium'} flex items-center gap-1.5 truncate">
-                            <i class="fa-solid fa-chalkboard-user text-[10px] text-purple-400"></i>
-                            <span class="truncate">${classDisplayText}</span>
-                        </div>
-                        <button onclick="openClassModal('${group.course_code}')" class="px-2.5 py-1 text-xs font-semibold text-purple-600 hover:text-purple-800 bg-purple-50/70 hover:bg-purple-100/70 rounded-lg transition flex items-center justify-center gap-1 border border-purple-200/50">
-                            <i class="fa-solid fa-sliders text-[10px]"></i> Chọn lớp cụ thể
-                        </button>
                     </div>
                 `;
 
@@ -788,23 +1141,15 @@
             updateSelectedSummary();
         }
 
-        // Toggle course selection
         function toggleCourseSelection(code, isChecked) {
-            if (isChecked) {
-                selectedCourses.add(code);
-            } else {
-                selectedCourses.delete(code);
-            }
+            if (isChecked) selectedCourses.add(code);
+            else selectedCourses.delete(code);
             renderCourseList();
         }
 
-        // Select / Deselect all
         function selectAllCourses(select) {
-            if (select) {
-                courseGroups.forEach(g => selectedCourses.add(g.course_code));
-            } else {
-                selectedCourses.clear();
-            }
+            if (select) courseGroups.forEach(g => selectedCourses.add(g.course_code));
+            else selectedCourses.clear();
             renderCourseList();
         }
 
@@ -812,7 +1157,7 @@
             renderCourseList();
         }
 
-        // Update footer summary with limit validations
+        // Update summary with limit validations
         function updateSelectedSummary() {
             let totalCredits = 0;
             selectedCourses.forEach(code => {
@@ -824,6 +1169,7 @@
             document.getElementById('selectedCount').textContent = count;
             document.getElementById('maxSubjectsDisplay').textContent = portalLimits.max_subjects;
             document.getElementById('selectedCredits').textContent = totalCredits;
+            document.getElementById('minCreditsDisplay').textContent = portalLimits.min_credits;
             document.getElementById('maxCreditsDisplay').textContent = portalLimits.max_credits;
 
             const countDisplay = document.getElementById('selectedCountDisplay');
@@ -834,37 +1180,40 @@
 
             const isOverSubjects = count > portalLimits.max_subjects;
             const isOverCredits = totalCredits > portalLimits.max_credits;
+            const isUnderCredits = count > 0 && totalCredits < portalLimits.min_credits;
 
-            if (isOverSubjects || isOverCredits) {
+            if (isOverSubjects || isOverCredits || isUnderCredits) {
                 let reasons = [];
                 if (isOverSubjects) {
                     reasons.push(`vượt quá ${count - portalLimits.max_subjects} môn`);
-                    countDisplay.className = "font-extrabold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-200";
+                    countDisplay.style.color = 'var(--color-danger)';
                 } else {
-                    countDisplay.className = "font-extrabold text-purple-700";
+                    countDisplay.style.color = 'var(--color-primary)';
                 }
 
                 if (isOverCredits) {
-                    reasons.push(`vượt quá ${totalCredits - portalLimits.max_credits} tín chỉ`);
-                    creditsDisplay.className = "font-extrabold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-200";
+                    reasons.push(`vượt quá ${totalCredits - portalLimits.max_credits} tín chỉ tối đa`);
+                    creditsDisplay.style.color = 'var(--color-danger)';
+                } else if (isUnderCredits) {
+                    reasons.push(`chưa đủ tối thiểu ${portalLimits.min_credits} TC (thiếu ${portalLimits.min_credits - totalCredits} TC)`);
+                    creditsDisplay.style.color = 'var(--color-danger)';
                 } else {
-                    creditsDisplay.className = "font-extrabold text-pink-600";
+                    creditsDisplay.style.color = 'var(--color-accent)';
                 }
 
-                warningMsg.innerHTML = `<span class="text-rose-600 font-bold flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> Cảnh báo: Bạn đang chọn ${reasons.join(' và ')} so với quy định tối đa!</span>`;
-                iconBox.className = "w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-lg transition shadow-inner";
-                container.className = "mt-8 pt-6 border-t border-rose-200 flex flex-col sm:flex-row items-center justify-between gap-4 bg-rose-50/50 p-4 rounded-2xl border border-rose-200 transition-all";
+                warningMsg.innerHTML = `<span class="font-bold flex items-center gap-1" style="color: var(--color-danger);"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Lưu ý: ${reasons.join(' và ')}!</span>`;
+                iconBox.style.color = 'var(--color-danger)';
+                container.style.borderColor = 'var(--color-danger)';
             } else {
-                countDisplay.className = "font-extrabold text-purple-700";
-                creditsDisplay.className = "font-extrabold text-pink-600";
-                warningMsg.textContent = "Mỗi môn sẽ tự động chọn 1 lớp phù hợp không bị trùng giờ";
-                warningMsg.className = "text-xs text-slate-500 mt-0.5";
-                iconBox.className = "w-10 h-10 rounded-xl bg-purple-200/70 text-purple-800 flex items-center justify-center font-bold text-lg transition";
-                container.className = "mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 bg-purple-50/50 p-4 rounded-2xl border border-purple-100/60 transition-all";
+                countDisplay.style.color = 'var(--color-primary)';
+                creditsDisplay.style.color = 'var(--color-accent)';
+                warningMsg.textContent = 'Mỗi môn tự chọn 1 lớp không trùng giờ';
+                iconBox.style.color = 'var(--color-primary)';
+                container.style.borderColor = 'var(--border-color)';
             }
         }
 
-        // ==================== CENTERED MODAL FOR CLASS SELECTION ====================
+        // ==================== CLASS SELECTION MODAL ====================
         function openClassModal(courseCode) {
             const grp = courseGroups.find(g => g.course_code === courseCode);
             if (!grp) return;
@@ -884,17 +1233,18 @@
                 const isChecked = isAllSelected ? true : chosen.includes(cls.class_code);
 
                 const item = document.createElement('label');
-                item.className = 'flex items-start gap-3 p-3 rounded-2xl border border-slate-200 hover:border-purple-300 hover:bg-purple-50/20 cursor-pointer text-xs transition';
+                item.className = 'flex items-start gap-3 p-3 rounded-xl cursor-pointer text-xs transition';
+                item.style.background = 'var(--bg-canvas)';
+                item.style.border = 'var(--border-width) solid var(--border-color)';
                 item.innerHTML = `
-                    <input type="checkbox" value="${cls.class_code}" class="modal-class-checkbox mt-1 w-4 h-4 accent-purple-600 rounded cursor-pointer" ${isChecked ? 'checked' : ''} onchange="updateModalCount()">
+                    <input type="checkbox" value="${cls.class_code}" style="accent-color: var(--color-primary);" class="modal-class-checkbox mt-1 w-4 h-4 rounded cursor-pointer" ${isChecked ? 'checked' : ''} onchange="updateModalCount()">
                     <div class="flex-1">
                         <div class="flex items-center justify-between">
-                            <span class="font-extrabold text-sm text-slate-800">${cls.class_code}</span>
-                            ${cls.max_sv ? `<span class="text-[11px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">Sĩ số: ${cls.max_sv}</span>` : ''}
+                            <span class="font-mono-code font-bold text-sm">${cls.class_code}</span>
                         </div>
-                        <div class="text-xs text-slate-600 mt-1 space-y-0.5">
-                            ${cls.schedule_lt_raw ? `<div class="flex items-center gap-1.5"><span class="font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.2 rounded">LT:</span> <span>${cls.schedule_lt_raw}</span></div>` : ''}
-                            ${cls.schedule_th_raw ? `<div class="flex items-center gap-1.5"><span class="font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.2 rounded">TH:</span> <span>${cls.schedule_th_raw}</span></div>` : ''}
+                        <div class="text-xs mt-1.5 space-y-1" style="color: var(--text-secondary);">
+                            ${cls.schedule_lt_raw ? `<div class="flex items-center gap-1.5"><span class="font-bold px-1.5 py-0.5 rounded text-[10px]" style="background: var(--slot-1-bg); color: var(--slot-1-text);">LT</span> <span>${cls.schedule_lt_raw}</span></div>` : ''}
+                            ${cls.schedule_th_raw ? `<div class="flex items-center gap-1.5"><span class="font-bold px-1.5 py-0.5 rounded text-[10px]" style="background: var(--slot-2-bg); color: var(--slot-2-text);">BT</span> <span>${cls.schedule_th_raw}</span></div>` : ''}
                         </div>
                     </div>
                 `;
@@ -911,8 +1261,7 @@
         }
 
         function modalSelectAll(selectAll) {
-            const checkboxes = document.querySelectorAll('.modal-class-checkbox');
-            checkboxes.forEach(cb => cb.checked = selectAll);
+            document.querySelectorAll('.modal-class-checkbox').forEach(cb => cb.checked = selectAll);
             updateModalCount();
         }
 
@@ -946,13 +1295,26 @@
         }
 
         // ==================== STEP 3: SOLVE AND GENERATE SCHEDULES ====================
-        async function solveSchedules() {
+        function openLimitConfirmModal(count, totalCredits, reasons) {
+            document.getElementById('confirmSubjectsText').textContent = `${count} / ${portalLimits.max_subjects} môn`;
+            document.getElementById('confirmCreditsText').textContent = `${totalCredits} TC (yêu cầu ${portalLimits.min_credits}–${portalLimits.max_credits} TC)`;
+            document.getElementById('confirmReasonText').textContent = `Bạn đang ${reasons.join(' và ')}. Bạn có muốn tiếp tục tạo thời khóa biểu không?`;
+            document.getElementById('limitConfirmModal').classList.remove('hidden');
+        }
+        function cancelLimitConfirm() {
+            document.getElementById('limitConfirmModal').classList.add('hidden');
+        }
+        function proceedLimitConfirm() {
+            document.getElementById('limitConfirmModal').classList.add('hidden');
+            executeSolveSchedules();
+        }
+
+        async function solveSchedules(skipLimitCheck = false) {
             if (selectedCourses.size === 0) {
                 showToast('Vui lòng chọn ít nhất 1 môn học!', 'fa-triangle-exclamation text-amber-400');
                 return;
             }
 
-            // Limit validation warning before generating
             let totalCredits = 0;
             selectedCourses.forEach(code => {
                 const grp = courseGroups.find(g => g.course_code === code);
@@ -960,12 +1322,24 @@
             });
             const count = selectedCourses.size;
 
-            if (count > portalLimits.max_subjects || totalCredits > portalLimits.max_credits) {
-                const proceed = confirm(`⚠️ CẢNH BÁO VƯỢT QUÁ GIỚI HẠN:\n\n` +
-                    `- Số môn đã chọn: ${count} / ${portalLimits.max_subjects} môn\n` +
-                    `- Số tín chỉ đã chọn: ${totalCredits} / ${portalLimits.max_credits} tín chỉ\n\n` +
-                    `Bạn có muốn tiếp tục tạo các phương án xếp thời khóa biểu không?`);
-                if (!proceed) return;
+            if (!skipLimitCheck && (count > portalLimits.max_subjects || totalCredits > portalLimits.max_credits || totalCredits < portalLimits.min_credits)) {
+                const reasons = [];
+                if (count > portalLimits.max_subjects) reasons.push(`vượt quá ${count - portalLimits.max_subjects} môn`);
+                if (totalCredits > portalLimits.max_credits) reasons.push(`vượt quá ${totalCredits - portalLimits.max_credits} tín chỉ tối đa`);
+                if (totalCredits < portalLimits.min_credits) reasons.push(`chưa đủ tối thiểu ${portalLimits.min_credits} TC`);
+                openLimitConfirmModal(count, totalCredits, reasons);
+                return;
+            }
+
+            await executeSolveSchedules();
+        }
+
+        async function executeSolveSchedules() {
+            const btn = document.getElementById('btnSolveSchedules');
+            const originalBtnHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Đang tìm phương án...';
             }
 
             const daysOffChecked = Array.from(document.querySelectorAll('#daysOffCheckboxGroup input:checked')).map(cb => parseInt(cb.value));
@@ -985,7 +1359,7 @@
                 });
 
                 const data = await res.json();
-                if (data.status === 'success') {
+                if (res.ok && data.status === 'success') {
                     allSchedules = data.schedules || [];
                     currentScheduleIdx = 0;
 
@@ -1001,19 +1375,24 @@
                         showToast(`Đã tạo thành công ${allSchedules.length} phương án xếp lịch!`);
                     }
 
-                    document.getElementById('step3Section').scrollIntoView({ behavior: 'smooth' });
+                    document.getElementById('step3Section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 } else {
                     showToast(data.message || 'Lỗi khi xếp lịch', 'fa-triangle-exclamation text-red-400');
                 }
             } catch (err) {
                 console.error("Lỗi solveSchedules:", err);
                 showToast('Lỗi khi gửi yêu cầu xếp lịch', 'fa-circle-xmark text-red-400');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalBtnHtml;
+                }
             }
         }
 
         function applyFiltersAndSort() {
             if (selectedCourses.size > 0 && parsedCourses.length > 0) {
-                solveSchedules();
+                solveSchedules(true);
             }
         }
 
@@ -1029,26 +1408,22 @@
             renderCurrentSchedule();
         }
 
-        // Render Empty View (Without destroying DOM elements!)
         function renderEmptyScheduleView() {
             document.getElementById('totalFoundCount').textContent = '0';
             document.getElementById('maxScheduleIdxText').textContent = '0';
             document.getElementById('currentScheduleIdxText').textContent = '0';
             document.getElementById('currentScheduleBadges').innerHTML = '';
 
-            // Toggle visibility safely
             document.getElementById('emptyScheduleView').classList.remove('hidden');
             document.getElementById('hasScheduleContent').classList.add('hidden');
         }
 
-        // Render Active Schedule View
         function renderCurrentSchedule() {
             if (allSchedules.length === 0) {
                 renderEmptyScheduleView();
                 return;
             }
 
-            // Ensure content wrapper is shown and empty view is hidden
             document.getElementById('emptyScheduleView').classList.add('hidden');
             document.getElementById('hasScheduleContent').classList.remove('hidden');
 
@@ -1056,51 +1431,47 @@
             document.getElementById('totalFoundCount').textContent = allSchedules.length;
             document.getElementById('maxScheduleIdxText').textContent = allSchedules.length;
             document.getElementById('currentScheduleIdxText').textContent = currentScheduleIdx + 1;
-            document.getElementById('timetableSubtitle').textContent = `Phương án ${currentScheduleIdx + 1} / ${allSchedules.length}`;
-            document.getElementById('gridTotalCredits').textContent = `${sched.total_credits} / ${portalLimits.max_credits}`;
+            document.getElementById('timetableSubtitle').textContent = `Phương án ${currentScheduleIdx + 1} / ${allSchedules.length} • Bấm vào từng lớp để xem chi tiết`;
+            document.getElementById('gridTotalCredits').textContent = `${sched.total_credits} / ${portalLimits.min_credits}–${portalLimits.max_credits}`;
 
-            // Badges
-            const isOverCred = sched.total_credits > portalLimits.max_credits;
+            const isOverCred = sched.total_credits > portalLimits.max_credits || sched.total_credits < portalLimits.min_credits;
             const isOverSub = sched.classes.length > portalLimits.max_subjects;
 
             const badgesContainer = document.getElementById('currentScheduleBadges');
             badgesContainer.innerHTML = `
-                <span class="px-3 py-1 rounded-xl bg-pink-100/80 text-pink-700 text-xs font-bold flex items-center gap-1.5">
-                    <i class="fa-solid fa-umbrella-beach"></i> Nghỉ ${sched.num_days_off} ngày (${sched.days_off_names.join(', ') || 'Không có'})
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold" style="background: var(--badge-valid-bg); color: var(--badge-valid-text); border: var(--border-width) solid var(--border-color);">
+                    Nghỉ ${sched.num_days_off} ngày (${sched.days_off_names.join(', ') || 'Không có'})
                 </span>
-                <span class="px-3 py-1 rounded-xl bg-emerald-100/80 text-emerald-800 text-xs font-bold flex items-center gap-1.5">
-                    <i class="fa-solid fa-graduation-cap"></i> Học ${sched.num_study_days} ngày (${sched.study_days_names.join(', ')})
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold" style="background: var(--bg-muted); color: var(--text-primary); border: var(--border-width) solid var(--border-color);">
+                    Học ${sched.num_study_days} ngày (${sched.study_days_names.join(', ')})
                 </span>
-                <span class="px-3 py-1 rounded-xl ${isOverCred || isOverSub ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-purple-100/80 text-purple-800'} text-xs font-bold flex items-center gap-1.5">
-                    <i class="fa-solid fa-book-open"></i> ${sched.classes.length} / ${portalLimits.max_subjects} môn (${sched.total_credits} / ${portalLimits.max_credits} TC)
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold" style="background: var(--bg-canvas); color: ${isOverCred || isOverSub ? 'var(--color-danger)' : 'var(--color-primary)'}; border: var(--border-width) solid ${isOverCred || isOverSub ? 'var(--color-danger)' : 'var(--border-color)'};">
+                    ${sched.classes.length}/${portalLimits.max_subjects} môn • ${sched.total_credits}/${portalLimits.max_credits} TC
                 </span>
             `;
 
-            // Draw Timetable Grid
             drawTimetableGrid(sched.slots);
 
-            // Populate Classes Table
             const tbody = document.getElementById('selectedClassesTableBody');
             tbody.innerHTML = '';
             document.getElementById('classTableCount').textContent = `${sched.classes.length} lớp học phần`;
 
             sched.classes.forEach((cls, idx) => {
                 const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50 transition';
+                tr.style.borderBottom = '1px solid var(--border-color)';
                 tr.innerHTML = `
-                    <td class="p-3 text-center text-slate-400 font-semibold">${idx + 1}</td>
-                    <td class="p-3 font-bold text-purple-700">${cls.course_code}</td>
-                    <td class="p-3 font-semibold text-slate-800">${cls.course_name}</td>
-                    <td class="p-3 text-center font-bold text-pink-600 bg-pink-50/50 rounded-lg">${cls.class_code}</td>
-                    <td class="p-3 text-center font-semibold text-slate-700">${cls.credits}</td>
-                    <td class="p-3 text-slate-600">${cls.schedule_lt_raw || '-'}</td>
-                    <td class="p-3 text-slate-600">${cls.schedule_th_raw || '-'}</td>
+                    <td class="p-3 text-center font-mono-code" style="color: var(--text-secondary);">${idx + 1}</td>
+                    <td class="p-3 font-mono-code font-bold" style="color: var(--color-primary);">${cls.course_code}</td>
+                    <td class="p-3 font-semibold">${cls.course_name}</td>
+                    <td class="p-3 text-center font-mono-code font-bold">${cls.class_code}</td>
+                    <td class="p-3 text-center font-bold">${cls.credits}</td>
+                    <td class="p-3" style="color: var(--text-secondary);">${cls.schedule_lt_raw || '-'}</td>
+                    <td class="p-3" style="color: var(--text-secondary);">${cls.schedule_th_raw || '-'}</td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
-        // Draw Visual Calendar Grid
         function drawTimetableGrid(slots) {
             const body = document.getElementById('timetableBody');
             if (!body) return;
@@ -1108,91 +1479,82 @@
 
             const startHour = 7;
             const endHour = 18;
-            const totalHours = endHour - startHour;
-            const hourHeight = 52; // pixels per hour
+            const hourHeight = 64;
 
-            // Render background hour rows
             for (let h = startHour; h < endHour; h++) {
                 const row = document.createElement('div');
-                row.className = 'grid grid-cols-8 border-b border-slate-100 schedule-grid-cell';
+                row.className = 'grid grid-cols-8 schedule-grid-cell';
                 row.style.height = `${hourHeight}px`;
 
-                let hourLabel = `${h < 10 ? '0' + h : h}:00 - ${h+1 < 10 ? '0' + (h+1) : h+1}:00`;
+                const hourLabel = `${h < 10 ? '0' + h : h}:00 - ${h+1 < 10 ? '0' + (h+1) : h+1}:00`;
                 row.innerHTML = `
-                    <div class="p-2 text-[10px] font-semibold text-slate-400 text-center border-r border-slate-100 bg-slate-50/40 flex items-center justify-center">
+                    <div class="p-1.5 font-mono-code text-xs font-semibold text-center flex items-center justify-center" style="border-right: 1px solid var(--grid-line); background: var(--bg-muted); color: var(--text-secondary);">
                         ${hourLabel}
                     </div>
-                    <div class="border-r border-slate-100/60"></div>
-                    <div class="border-r border-slate-100/60"></div>
-                    <div class="border-r border-slate-100/60"></div>
-                    <div class="border-r border-slate-100/60"></div>
-                    <div class="border-r border-slate-100/60"></div>
-                    <div class="border-r border-slate-100/60"></div>
+                    <div style="border-right: 1px solid var(--grid-line);"></div>
+                    <div style="border-right: 1px solid var(--grid-line);"></div>
+                    <div style="border-right: 1px solid var(--grid-line);"></div>
+                    <div style="border-right: 1px solid var(--grid-line);"></div>
+                    <div style="border-right: 1px solid var(--grid-line);"></div>
+                    <div style="border-right: 1px solid var(--grid-line);"></div>
                     <div></div>
                 `;
                 body.appendChild(row);
             }
 
-            // Map course code to pastel colors
-            const codeToColor = {};
+            const codeToSlotIdx = {};
             let colorIdx = 0;
 
-            // Render event cards
             slots.forEach(slot => {
-                if (!codeToColor[slot.course_code]) {
-                    codeToColor[slot.course_code] = PASTEL_PALETTES[colorIdx % PASTEL_PALETTES.length];
+                if (codeToSlotIdx[slot.course_code] === undefined) {
+                    codeToSlotIdx[slot.course_code] = (colorIdx % 4) + 1;
                     colorIdx++;
                 }
-                const palette = codeToColor[slot.course_code];
+                const slotVariant = codeToSlotIdx[slot.course_code];
 
-                // Day: 2=T2 (col 2), 3=T3 (col 3), ..., 8=CN (col 8)
-                const dayColIndex = slot.day - 1; // 1 to 7 (where 1=T2, 7=CN)
-                const colWidthPercent = 100 / 8; // 8 columns total (col 0 is time)
+                const dayColIndex = slot.day - 1;
+                const colWidthPercent = 100 / 8;
                 const leftPercent = colWidthPercent * dayColIndex;
 
-                // Time calculation
                 const startMins = slot.start_min - (startHour * 60);
                 const durationMins = slot.end_min - slot.start_min;
 
                 const topPx = (startMins / 60) * hourHeight;
-                const heightPx = Math.max((durationMins / 60) * hourHeight - 4, 34);
+                const heightPx = Math.max((durationMins / 60) * hourHeight - 4, 56);
 
                 const card = document.createElement('div');
-                card.className = 'absolute schedule-event-card p-2 rounded-xl text-left overflow-hidden cursor-pointer shadow-sm';
-                card.style.left = `calc(${leftPercent}% + 2px)`;
-                card.style.width = `calc(${colWidthPercent}% - 4px)`;
+                card.className = `absolute schedule-event-card slot-${slotVariant} p-2 text-left overflow-hidden cursor-pointer flex flex-col justify-start gap-1`;
+                card.style.left = `calc(${leftPercent}% + 3px)`;
+                card.style.width = `calc(${colWidthPercent}% - 6px)`;
                 card.style.top = `${topPx + 2}px`;
                 card.style.height = `${heightPx}px`;
-                card.style.backgroundColor = palette.bg;
-                card.style.border = `1px solid ${palette.border}`;
-                card.style.color = palette.text;
 
-                card.title = `${slot.course_name} (${slot.course_code})\nLớp: ${slot.class_code}\nGiờ: ${slot.start_str} - ${slot.end_str} (${slot.type || 'LT'})`;
+                const slotTypeLabel = slot.type === 'TH' ? 'BT' : (slot.type === 'LT' ? 'LT' : (slot.type || 'LT'));
+
+                card.title = `${slot.course_name} (${slot.course_code}) — ${slotTypeLabel}\nLớp: ${slot.class_code}\nBấm để xem chi tiết`;
+                card.addEventListener('click', () => openSlotDetailModal(slot));
 
                 card.innerHTML = `
-                    <div class="flex items-start justify-between gap-1 mb-0.5">
-                        <span class="font-extrabold text-[9px] break-words leading-tight">${slot.course_code}</span>
-                        <span class="text-[9px] text-mono p-0.5 rounded bg-white/70 shadow-2xs">${slot.type || 'LT'}</span>
+                    <div class="flex items-center justify-between gap-1 shrink-0">
+                        <span class="slot-code-tag font-mono-code font-bold text-[11px] leading-none tracking-tight truncate">${slot.course_code}</span>
+                        <span class="font-mono-code text-[10px] font-bold px-1.5 py-0.5 rounded leading-none shrink-0" style="background: var(--bg-card); border: 1px solid var(--border-color);">${slotTypeLabel}</span>
                     </div>
-                    <div class="text-[11px] font-bold leading-tight text-slate-800">${slot.course_name}</div>
-                    <div class="flex-col text-[10px] font-semibold text-slate-600 mt-0.5 flex items-center justify-between">
-                        <span>Lớp: ${slot.class_code}</span>
-                        <span>${slot.start_str}-${slot.end_str}</span>
-                    </div>
+                    <div class="text-xs font-bold leading-snug line-clamp-2">${cleanSeatText(slot.course_name)}</div>
+                    <div class="text-[11px] font-mono-code font-semibold truncate" style="color: var(--slot-subtext);">${slot.class_code}</div>
                 `;
 
                 body.appendChild(card);
             });
         }
 
-        // Export Timetable to Image
         function exportToImage() {
             const element = document.getElementById('printableTimetableArea');
-            showToast('Đang tạo ảnh thời khóa biểu...', 'fa-spinner fa-spin text-purple-400');
-            
+            const bgColor = getComputedStyle(document.documentElement).getPropertyValue('--bg-card').trim() || '#ffffff';
+            showToast('Đang tạo ảnh thời khóa biểu...', 'fa-spinner fa-spin text-blue-400');
+
             html2canvas(element, {
                 scale: 2,
-                backgroundColor: '#ffffff',
+                backgroundColor: bgColor,
                 useCORS: true
             }).then(canvas => {
                 const link = document.createElement('a');
@@ -1205,7 +1567,6 @@
             });
         }
 
-        // Clipboard Helper with fallback for all browsers and HTTP contexts
         function copyToClipboardHelper(text, successMsg) {
             if (!text) return;
             if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
@@ -1232,18 +1593,14 @@
             textarea.select();
             try {
                 const successful = document.execCommand('copy');
-                if (successful) {
-                    showToast(successMsg);
-                } else {
-                    showToast('Đã bôi đen lệnh, bạn hãy nhấn Ctrl+C để sao chép', 'fa-info-circle text-purple-400');
-                }
+                if (successful) showToast(successMsg);
+                else showToast('Đã bôi đen lệnh, bạn hãy nhấn Ctrl+C để sao chép', 'fa-info-circle text-blue-400');
             } catch (err) {
-                showToast('Đã bôi đen lệnh, bạn hãy nhấn Ctrl+C để sao chép', 'fa-info-circle text-purple-400');
+                showToast('Đã bôi đen lệnh, bạn hãy nhấn Ctrl+C để sao chép', 'fa-info-circle text-blue-400');
             }
             document.body.removeChild(textarea);
         }
 
-        // Copy Console Script in Helper Modal
         function copyConsoleScript() {
             const codeEl = document.getElementById('consoleScriptCode');
             const text = codeEl ? codeEl.innerText.trim() : '';
@@ -1251,7 +1608,6 @@
             copyToClipboardHelper(text, 'Đã sao chép câu lệnh vào Clipboard!');
         }
 
-        // Copy Class Codes to clipboard
         function copyClassCodes() {
             if (allSchedules.length === 0) return;
             const sched = allSchedules[currentScheduleIdx];

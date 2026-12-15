@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 
 echo "========================================================="
-echo "   🌸 Pastel Schedule Planner - Xếp Thời Khóa Biểu Tự Động"
+echo "      Schedule Planner - Xếp Thời Khóa Biểu Tự Động"
 echo "========================================================="
 
 # Check Python3 availability
