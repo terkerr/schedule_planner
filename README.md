@@ -1,31 +1,30 @@
-# 🌸 Pastel Schedule Planner - Xếp Thời Khóa Biểu Đại Học
+# 🗓️ Schedule Planner — Xếp Thời Khóa Biểu Đại Học
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.1%2B-lightgrey.svg)](https://flask.palletsprojects.com/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Webapp tự động tạo và tối ưu hóa **Thời Khóa Biểu không trùng lịch** cho sinh viên đại học từ dữ liệu mã nguồn HTML trích xuất từ Web Portal của trường, sử dụng giao diện màu **Pastel** nhẹ nhàng, trực quan và hiện đại.
+Webapp tự động tạo và tối ưu hóa **Thời Khóa Biểu không trùng lịch** cho sinh viên đại học từ dữ liệu HTML trích xuất từ Web Portal của trường. Giao diện thiết kế theo bố cục **Bento Box Grid** 2 cột liền mạch, hỗ trợ chuyển đổi **3 Theme** (*Sáng*, *Tối OLED*, *Pop Neubrutalism*) và chuẩn hóa tại [design-system/MASTER.md](design-system/MASTER.md).
 
 ---
 
 ## 🌟 Tính Năng Nổi Bật
 
-- ⚡ **Lấy dữ liệu 1-Click từ Portal**: Trích xuất toàn bộ bảng môn học (Lý thuyết, Thực hành), số tín chỉ tối đa, số môn tối đa chỉ với 1 câu lệnh console trình duyệt.
+- 🎨 **Giao diện Bento 3 Theme (Sáng / Tối / Pop)**: Chuyển đổi mượt mà giữa *Academic Light*, *OLED Dark* và *Neubrutalism Pop*, lưu trạng thái tự động trên trình duyệt.
+- ⚡ **Lấy dữ liệu 1-Click từ Portal**: Modal *Nhập HTML Portal* gọn gàng, hỗ trợ chuyển nhanh từ hướng dẫn *Script 1-Click* sang nhập liệu; tự động làm sạch nhãn trạng thái chỗ trống.
 - 🎯 **Lựa chọn môn học & Lớp linh hoạt**:
   - Tìm kiếm nhanh theo mã môn hoặc tên môn.
   - Môn được chọn tự động nhảy lên đầu danh sách để dễ theo dõi.
-  - Tùy chọn **"Chọn lớp cụ thể"** qua Popup modal ở giữa màn hình hoặc để hệ thống tự động tìm lớp phù hợp nhất.
-- 🚫 **Thuật toán giải quyết xung đột 100%**: Loại bỏ toàn bộ phương án trùng giờ giữa các tiết học Lý thuyết (LT) và Thực hành (TH).
+  - Tùy chọn **"Tùy chỉnh lớp"** qua Popup modal ở giữa màn hình hoặc để hệ thống tự động tìm lớp phù hợp nhất.
+- 🚫 **Thuật toán Backtracking cắt tỉa sớm**: Loại bỏ 100% phương án trùng giờ giữa các ca Lý thuyết (`LT`) và Bài tập (`BT`), xử lý nhanh ngay cả khi chọn nhiều môn cùng lúc.
 - 🏖️ **Tối ưu ngày nghỉ & Lịch học**:
-  - Sắp xếp theo: *Nhiều ngày nghỉ nhất (học dồn)*, *Ít ngày nghỉ nhất (rải đều)*, *Số ngày đến trường ít nhất*.
-  - Lọc ngày nghỉ bắt buộc (T2, T3, T4, T5, T6, T7, CN).
-- 🛡️ **Kiểm soát hạn mức tín chỉ & môn học**: Cảnh báo tức thì nếu chọn vượt quá số tín chỉ tối đa (`SoTCMax`) hoặc số môn tối đa (`SoMonMax`).
-- 📸 **Lịch biểu Calendar & Xuất dữ liệu**:
-  - Lưới thời khóa biểu trực quan (Thứ 2 &rarr; Chủ Nhật, 7:00 &rarr; 18:00) với màu Pastel phân biệt từng môn.
-  - **Tải ảnh TKB (PNG)** chất lượng cao.
-  - **In / Lưu PDF**.
-  - **Sao chép mã lớp** để đăng ký trực tiếp trên portal trường.
+  - Sắp xếp theo: *Nhiều ngày nghỉ nhất (học dồn)*, *Ít ngày nghỉ nhất (rải đều)*, *Số ngày đi học ít nhất*.
+  - Lọc ngày nghỉ bắt buộc (`T2` → `CN`).
+- 🛡️ **Kiểm soát hạn mức tín chỉ & môn học**: Kiểm tra số môn tối đa (`SoMonMax`), số tín chỉ tối thiểu (mặc định `10`) và tối đa (`SoTCMax`); mở hộp thoại xác nhận khi vượt/thiếu ngưỡng.
+- 📸 **Lịch biểu Calendar & Chi tiết lớp học**:
+  - Lưới thời khóa biểu trực quan (`T2` → `CN`, `07:00` → `18:00`) hiển thị mã học phần, nhãn `LT`/`BT`, tên môn và mã lớp; bấm vào từng ô để xem thông tin chi tiết.
+  - **Tải ảnh PNG**, **In / Lưu PDF**, và **Sao chép mã lớp** để đăng ký trực tiếp trên portal trường.
 
 ---
 
@@ -128,7 +127,7 @@ Dự án đã có sẵn `Dockerfile`, `Procfile` và `requirements.txt`.
 copy((document.querySelector('[data-bind*="SoTCMax"], [data-bind*="SoMonMax"]')?.closest('.panel-default, .panel, .panel-body')?.outerHTML || document.querySelector('.panel.panel-default, .panel-body')?.outerHTML || '') + '\n' + (document.querySelector('#tblSinhVien, table')?.outerHTML || '')); alert('Đã sao chép danh sách môn học, số tín chỉ & số môn tối đa vào Clipboard!');
 ```
 
-4. Quay lại giao diện webapp &rarr; Nhấn <kbd>Ctrl + V</kbd> vào ô Bước 1 &rarr; Nhấn **"Xử lý dữ liệu học phần"**.
+4. Quay lại giao diện webapp &rarr; Mở **Nhập HTML Portal** (hoặc bấm **Chuyển sang Nhập HTML Portal** ngay trong cửa sổ hướng dẫn) &rarr; Nhấn <kbd>Ctrl + V</kbd> &rarr; Nhấn **"Xử lý dữ liệu học phần"**.
 
 ---
 
@@ -148,8 +147,10 @@ schedule_planner/
 ├── .gitignore             # File bỏ qua cho Git
 ├── .dockerignore           # File bỏ qua cho Docker
 ├── README.md              # Tài liệu hướng dẫn sử dụng
+├── design-system/
+│   └── MASTER.md          # Quy chuẩn Design System (Bento Grid, Multi-Theme Tokens, Typography)
 └── templates/
-    └── index.html         # Giao diện Pastel Single Page Application (HTML/Tailwind/JS)
+    └── index.html         # Giao diện Single Page Application (HTML/Tailwind/CSS Tokens/JS)
 ```
 
 ---

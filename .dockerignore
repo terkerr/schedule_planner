@@ -11,3 +11,5 @@ __pycache__/
 .vscode/
 *.log
 scratch/
+.agents/
+design-system/

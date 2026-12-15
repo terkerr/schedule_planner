@@ -177,6 +177,14 @@ def parse_time_str(time_str: str) -> List[Dict[str, Any]]:
     return slots
 
 
+def _strip_seat_status(text: str) -> str:
+    """Remove portal seat-availability labels like 'Hết chỗ' from parsed course/class text."""
+    if not text:
+        return ""
+    cleaned = re.sub(r'\s*[\(\[]?\s*hết\s+chỗ\s*[\)\]]?', '', text, flags=re.IGNORECASE)
+    return re.sub(r'\s{2,}', ' ', cleaned).strip()
+
+
 def parse_portal_html(html_content: str) -> List[Dict[str, Any]]:
     """
     Parses school portal HTML table rows or full table.
@@ -202,8 +210,8 @@ def parse_portal_html(html_content: str) -> List[Dict[str, Any]]:
 
         if ky_hieu_td and ten_mh_td and ma_lop_td:
             code = ky_hieu_td.get_text(strip=True)
-            name = ten_mh_td.get_text(strip=True)
-            class_code = ma_lop_td.get_text(strip=True)
+            name = _strip_seat_status(ten_mh_td.get_text(" ", strip=True))
+            class_code = _strip_seat_status(ma_lop_td.get_text(" ", strip=True))
             
             try:
                 credits = int(so_tc_td.get_text(strip=True)) if so_tc_td else 0
@@ -252,8 +260,8 @@ def parse_portal_html(html_content: str) -> List[Dict[str, Any]]:
                 
                 if len(text_vals) >= idx_offset + 5:
                     code = text_vals[idx_offset]
-                    name = text_vals[idx_offset + 1]
-                    class_code = text_vals[idx_offset + 2]
+                    name = _strip_seat_status(text_vals[idx_offset + 1])
+                    class_code = _strip_seat_status(text_vals[idx_offset + 2])
                     
                     try:
                         credits = int(text_vals[idx_offset + 3])
